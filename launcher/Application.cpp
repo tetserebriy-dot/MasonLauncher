@@ -976,7 +976,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         // Custom Flame API Key
         m_settings->registerSetting({ "FlameKeyOverride", "CFKeyOverride" }, "");
-        m_settings->registerSetting("FlameKeyShouldBeFetchedOnStartup", true);
+        m_settings->registerSetting("FlameKeyShouldBeFetchedOnStartup", false);
 
             QString flameKey = m_settings->get("CFKeyOverride").toString();
 
