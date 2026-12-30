@@ -203,6 +203,10 @@ void InstanceView::updateGeometries()
 
     qDeleteAll(m_groups);
     m_groups = cats.values();
+    m_hideHeader = m_cardMode && m_groups.size() == 1 && m_groups.first()->text.isEmpty();
+    if (m_hideHeader) {
+        m_groups.first()->collapsed = false;  // there is no header to expand it with
+    }
     updateScrollbar();
     viewport()->update();
 }
@@ -256,8 +260,21 @@ QString InstanceView::groupNameAt(const QPoint& point)
     return QString();
 }
 
+void InstanceView::setCardMode(bool enabled)
+{
+    m_cardMode = enabled;
+    viewport()->setAttribute(Qt::WA_Hover, enabled);
+    m_currentItemsPerRow = calculateItemsPerRow();
+    scheduleDelayedItemsLayout();
+}
+
 int InstanceView::calculateItemsPerRow() const
 {
+    if (m_cardMode) {
+        constexpr int twoColumns = 310;
+        constexpr int threeColumns = 420;
+        return width() >= threeColumns ? 3 : (width() >= twoColumns ? 2 : 1);
+    }
     return qFloor((qreal)(contentWidth()) / (qreal)(itemWidth() + m_spacing));
 }
 
@@ -268,6 +285,10 @@ int InstanceView::contentWidth() const
 
 int InstanceView::itemWidth() const
 {
+    if (m_cardMode) {
+        const int columns = qMax(1, m_currentItemsPerRow);
+        return (viewport()->width() - m_spacing * (columns + 1)) / columns;
+    }
     return m_itemWidth;
 }
 
@@ -639,7 +660,7 @@ void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
 void InstanceView::resizeEvent([[maybe_unused]] QResizeEvent* event)
 {
     int newItemsPerRow = calculateItemsPerRow();
-    if (newItemsPerRow != m_currentItemsPerRow) {
+    if (newItemsPerRow != m_currentItemsPerRow || m_cardMode) {
         m_currentCursorColumn = -1;
         m_currentItemsPerRow = newItemsPerRow;
         updateGeometries();
@@ -784,6 +805,9 @@ QRect InstanceView::geometryRect(const QModelIndex& index) const
     out.setTop(cat->verticalPosition() + cat->headerHeight() + 5 + cat->rowTopOf(index));
     out.setLeft(m_spacing + x * (itemWidth() + m_spacing));
     out.setSize(itemDelegate()->sizeHint(option, index));
+    if (m_cardMode) {
+        out.setWidth(itemWidth());
+    }
     m_geometryCache.insert(row, new QRect(out));
     return out;
 }

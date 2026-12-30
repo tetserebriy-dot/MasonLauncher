@@ -858,6 +858,17 @@ SET(LAUNCHER_SOURCES
 
     # GUI - windows
     ui/MainWindow.h
+    ui/mason/InstanceCardDelegate.cpp
+    ui/mason/InstanceCardDelegate.h
+    ui/mason/InstancePanel.cpp
+    ui/mason/InstancePanel.h
+    ui/mason/InstanceSidebar.cpp
+    ui/mason/InstanceSidebar.h
+    ui/mason/LoaderNames.h
+    ui/mason/PageToolBar.cpp
+    ui/mason/PageToolBar.h
+    ui/mason/VersionBar.cpp
+    ui/mason/VersionBar.h
     ui/MainWindow.cpp
     ui/InstanceWindow.h
     ui/InstanceWindow.cpp
@@ -901,6 +912,8 @@ SET(LAUNCHER_SOURCES
     ui/themes/FusionTheme.h
     ui/themes/FreesmTheme.cpp
     ui/themes/FreesmTheme.h
+    ui/themes/MasonTheme.cpp
+    ui/themes/MasonTheme.h
     ui/themes/GruvboxTheme.cpp
     ui/themes/GruvboxTheme.h
     ui/themes/FreesmLightTheme.cpp
@@ -1270,6 +1283,7 @@ qt_add_resources(LAUNCHER_RESOURCES
     resources/breeze_light/breeze_light.qrc
     resources/fluent/fluent.qrc
     resources/fluent_dark/fluent_dark.qrc
+    resources/mason/mason.qrc
     resources/flat/flat.qrc
     resources/flat_white/flat_white.qrc
     resources/documents/documents.qrc
@@ -1635,3 +1649,8 @@ if(CLANG_FORMAT)
 else()
     message(WARNING "Unable to find `clang-format`. Not creating custom target")
 endif()
+
+# Strings that are only in Mason Launcher, the rest is translated by the Prism Launcher project
+find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
+qt_add_translation(MASON_QM_FILES translations/mason_ru.ts translations/mason_uk.ts)
+qt_add_resources(${Launcher_Name} "mason_translations" PREFIX "/i18n" BASE "${CMAKE_CURRENT_BINARY_DIR}" FILES ${MASON_QM_FILES})

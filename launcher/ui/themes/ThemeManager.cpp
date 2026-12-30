@@ -32,6 +32,7 @@
 #include "ui/themes/DarkTheme.h"
 #include "ui/themes/FreesmLightTheme.h"
 #include "ui/themes/FreesmTheme.h"
+#include "ui/themes/MasonTheme.h"
 #include "ui/themes/GruvboxTheme.h"
 #include "ui/themes/SystemTheme.h"
 
@@ -149,6 +150,7 @@ void ThemeManager::initializeWidgets()
     auto darkThemeId = addTheme(std::make_unique<DarkTheme>());
     themeDebugLog() << "Loading Built-in Theme:" << darkThemeId;
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<BrightTheme>());
+    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<MasonTheme>());
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<FreesmTheme>());
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<GruvboxTheme>());
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<FreesmLightTheme>());

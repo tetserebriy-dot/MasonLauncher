@@ -59,6 +59,9 @@ class BaseProfilerFactory;
 class InstanceView;
 class KonamiCode;
 class InstanceTask;
+class InstancePanel;
+class InstanceSidebar;
+class QSplitter;
 
 namespace Ui {
 class MainWindow;
@@ -79,6 +82,11 @@ class MainWindow : public QMainWindow {
     void updatesAllowedChanged(bool allowed);
 
     void processURLs(QList<QUrl> urls);
+
+    /// Select the instance and open one of its pages. False if the instance is not in the list.
+    bool showInstance(MinecraftInstance* instance, const QString& page);
+    /// Save the opened pages of the instance. False if something needs attention of the user.
+    bool saveInstance(MinecraftInstance* instance);
    signals:
     void isClosing();
 
@@ -223,6 +231,11 @@ class MainWindow : public QMainWindow {
    private:
     void retranslateUi();
 
+    void createMasonLayout();
+    /// The panel should not stay empty while there are instances.
+    void selectAnyInstance();
+    void filterInstances(const QString& text);
+
     void updateInstanceToolBarOrientation(Qt::Orientation orientation);
 
     void addInstance(const QString& url = QString(), const QMap<QString, QString>& extra_info = {});
@@ -243,6 +256,10 @@ class MainWindow : public QMainWindow {
     // these are managed by Qt's memory management model!
     InstanceView* view = nullptr;
     InstanceProxyModel* proxymodel = nullptr;
+    QSplitter* m_splitter = nullptr;
+    InstanceSidebar* m_sidebar = nullptr;
+    InstancePanel* m_panel = nullptr;
+    bool m_filtering = false;
     QToolButton* newsLabel = nullptr;
     QLabel* m_statusLeft = nullptr;
     QLabel* m_statusCenter = nullptr;

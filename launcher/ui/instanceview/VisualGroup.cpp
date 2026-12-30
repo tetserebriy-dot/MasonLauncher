@@ -145,6 +145,9 @@ VisualGroup::HitResults VisualGroup::hitScan(const QPoint& pos) const
 
 void VisualGroup::drawHeader(QPainter* painter, const QStyleOptionViewItem& option) const
 {
+    if (view->m_hideHeader) {
+        return;
+    }
     const QString& iconKey = APPLICATION->instances()->getGroupIconKey(text);
     bool hasIcon = !iconKey.isEmpty();
 
@@ -241,8 +244,11 @@ int VisualGroup::totalHeight() const
     return headerHeight() + contentHeight();
 }
 
-int VisualGroup::headerHeight()
+int VisualGroup::headerHeight() const
 {
+    if (view->m_hideHeader) {
+        return 0;
+    }
     QFont font(QApplication::font());
     font.setBold(true);
     QFontMetrics fontMetrics(font);

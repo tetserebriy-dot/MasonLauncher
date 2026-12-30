@@ -1093,6 +1093,10 @@ bool PackProfile::updateLatestMinecraft(bool onlyRelease)
 
     auto latest = list->getLatest(onlyRelease);
 
+    if (!latest) {
+        return false;  // the version list could not be loaded, keep the current version
+    }
+
     if (oldVersion != latest->descriptor()) {
         qDebug() << "Change" << uid << "to" << latest.get();
         setComponentVersion(uid, latest->descriptor(), true);

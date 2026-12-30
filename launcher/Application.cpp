@@ -701,7 +701,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         // Theming
         m_settings->registerSetting("IconTheme", QString("fluent_dark"));
-        m_settings->registerSetting("ApplicationTheme", QString("freesm"));
+        m_settings->registerSetting("ApplicationTheme", QString("mason"));
         m_settings->registerSetting("BackgroundCat", QString("typescript"));
         m_settings->registerSetting("Snow", false);
 
@@ -873,7 +873,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         // The cat
         m_settings->registerSetting("EnableCat", true);
-        m_settings->registerSetting("TheCat", true);
+        m_settings->registerSetting("TheCat", false);
         m_settings->registerSetting("CatOpacity", 100);
         m_settings->registerSetting("CatFit", "fit");
 
@@ -890,7 +890,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("SelectedInstance", QString());
 
         // Window state and geometry
-        m_settings->registerSetting("MainWindowState", "");
+        m_settings->registerSetting("MainWindowSplitter", "");
         m_settings->registerSetting("MainWindowGeometry", "");
 
         m_settings->registerSetting("ConsoleWindowState", "");
@@ -1352,7 +1352,7 @@ bool Application::createSetupWizard()
 #if defined(Q_OS_LINUX)
             const QString style = "system";
 #else
-            const QString style = QStringLiteral("freesm");
+            const QString style = QStringLiteral("mason");
 #endif
 
             settings()->set("ApplicationTheme", style);
@@ -1653,6 +1653,9 @@ bool Application::launch(MinecraftInstance* instance,
                 return false;
             }
         }
+        if (m_mainWindow != nullptr && !m_mainWindow->saveInstance(instance)) {
+            return false;
+        }
         instance->setLaunchController(std::make_unique<LaunchController>());
         auto* controller = instance->launchController();
         controller->setInstance(instance);
@@ -1782,7 +1785,6 @@ MainWindow* Application::showMainWindow(bool minimized)
         m_mainWindow->activateWindow();
     } else {
         m_mainWindow = new MainWindow();
-        m_mainWindow->restoreState(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowState").toString().toUtf8()));
         m_mainWindow->restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowGeometry").toString().toUtf8()));
 
         if (minimized) {
@@ -1822,6 +1824,10 @@ ViewLogWindow* Application::showLogWindow()
 InstanceWindow* Application::showInstanceWindow(MinecraftInstance* instance, const QString& page)
 {
     if (!instance) {
+        return nullptr;
+    }
+    // the main window has all the pages, a second window would edit the same files
+    if (m_mainWindow != nullptr && instance->window() == nullptr && m_mainWindow->showInstance(instance, page)) {
         return nullptr;
     }
     auto id = instance->id();

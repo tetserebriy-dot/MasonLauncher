@@ -284,8 +284,10 @@ void ListViewDelegate::setModelData(QWidget* editor, QAbstractItemModel* model, 
     QTextEdit* realEditor = qobject_cast<NoReturnTextEdit*>(editor);
     QString text = realEditor->toPlainText();
     const auto before = model->data(index).toString();
+    // the list is sorted by name, so the row changes after a rename
+    const QPersistentModelIndex renamed(index);
     if (model->setData(index, text)) {
-        emit textChanged(before, model->data(index).toString());
+        emit textChanged(before, model->data(renamed).toString());
     }
 }
 

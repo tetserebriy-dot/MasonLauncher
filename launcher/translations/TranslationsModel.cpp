@@ -164,6 +164,8 @@ struct TranslationsModel::Private {
     QString m_selectedLanguage = g_defaultLangCode;
     std::unique_ptr<QTranslator> m_qtTranslator;
     std::unique_ptr<QTranslator> m_appTranslator;
+    /// Strings that are only in Mason Launcher.
+    std::unique_ptr<QTranslator> m_masonTranslator;
 
     Net::Request* m_indexTask = nullptr;
     QString m_downloadingTranslation;
@@ -183,6 +185,10 @@ TranslationsModel::TranslationsModel(const QString& path, QObject* parent) : QAb
     d->m_selectedLanguage = APPLICATION->settings()->get("Language").toString();
     FS::ensureFolderPathExists(path);
     reloadLocalFiles();
+    // use what is already downloaded right away, the launcher has to stay translated without a network
+    if (const auto selected = selectedLanguage(); !selected.isEmpty() && findLanguageAsOptional(selected).has_value()) {
+        selectLanguage(selected);
+    }
 
     d->watcher = new QFileSystemWatcher(this);
     connect(d->watcher, &QFileSystemWatcher::directoryChanged, this, &TranslationsModel::translationDirChanged);
@@ -463,6 +469,10 @@ bool TranslationsModel::selectLanguage(QString key) const
         QCoreApplication::removeTranslator(d->m_qtTranslator.get());
         d->m_qtTranslator.reset();
     }
+    if (d->m_masonTranslator) {
+        QCoreApplication::removeTranslator(d->m_masonTranslator.get());
+        d->m_masonTranslator.reset();
+    }
 
     /*
      * FIXME: potential source of crashes:
@@ -480,6 +490,12 @@ bool TranslationsModel::selectLanguage(QString key) const
 
     // otherwise install new translations
     bool successful = false;
+    d->m_masonTranslator = std::make_unique<QTranslator>();
+    if (d->m_masonTranslator->load(":/i18n/mason_" + langCode.section('_', 0, 0) + ".qm")) {
+        QCoreApplication::installTranslator(d->m_masonTranslator.get());
+    } else {
+        d->m_masonTranslator.reset();
+    }
     // FIXME: this is likely never present. FIX IT.
     d->m_qtTranslator = std::make_unique<QTranslator>();
     if (d->m_qtTranslator->load("qt_" + langCode, QLibraryInfo::path(QLibraryInfo::TranslationsPath))) {

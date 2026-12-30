@@ -82,6 +82,10 @@ class InstanceView : public QAbstractItemView {
     int spacing() const { return m_spacing; };
     void setPaintCat(bool visible);
 
+    /// Stretch items over one to three columns, depending on the width of the view.
+    void setCardMode(bool enabled);
+    int columns() const { return m_currentItemsPerRow; }
+
    public slots:
     virtual void updateGeometries() override;
     void setPaintSnow(bool visible);
@@ -145,6 +149,9 @@ class InstanceView : public QAbstractItemView {
     int m_categoryMargin = 5;
     int m_spacing = 5;
     int m_itemWidth = 100;
+    bool m_cardMode = false;
+    /// All instances are ungrouped, so the group header would only be noise.
+    bool m_hideHeader = false;
     int m_currentItemsPerRow = -1;
     int m_currentCursorColumn = -1;
     mutable QCache<int, QRect> m_geometryCache;

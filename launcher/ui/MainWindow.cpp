@@ -67,6 +67,7 @@
 #include <QMessageBox>
 #include <QProgressDialog>
 #include <QShortcut>
+#include <QSplitter>
 #include <QStatusBar>
 #include <QTextEdit>
 #include <QToolBar>
@@ -108,6 +109,9 @@
 #include "ui/instanceview/InstanceDelegate.h"
 #include "ui/instanceview/InstanceProxyModel.h"
 #include "ui/instanceview/InstanceView.h"
+#include "ui/mason/InstanceCardDelegate.h"
+#include "ui/mason/InstancePanel.h"
+#include "ui/mason/InstanceSidebar.h"
 #include "ui/themes/ITheme.h"
 #include "ui/themes/ThemeManager.h"
 #include "ui/widgets/EditableLabel.h"
@@ -259,10 +263,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         connect(ui->actionViewLog, &QAction::triggered, this, [] { APPLICATION->showLogWindow(); });
     }
 
-    // add the toolbar toggles to the view menu
-    ui->viewMenu->addAction(ui->instanceToolBar->toggleViewAction());
-    ui->viewMenu->addAction(ui->newsToolBar->toggleViewAction());
-
     updateThemeMenu();
     updateMainToolBar();
     // OSX magic.
@@ -274,7 +274,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->actionAddInstance->setShortcut(QKeySequence::New);
         ui->actionSettings->setShortcut(QKeySequence::Preferences);
         ui->actionUndoTrashInstance->setShortcut(QKeySequence::Undo);
-        ui->actionDeleteInstance->setShortcuts({ QKeySequence(tr("Backspace")), QKeySequence::Delete });
+        // deleting is handled by the list itself, a window-wide shortcut would delete the instance instead of a selected mod
         ui->actionCloseWindow->setShortcut(QKeySequence::Close);
         connect(ui->actionCloseWindow, &QAction::triggered, APPLICATION, &Application::closeCurrentWindow);
 
@@ -310,12 +310,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
         view->setSelectionMode(QAbstractItemView::SingleSelection);
         // FIXME: leaks ListViewDelegate
-        auto delegate = new ListViewDelegate(this);
+        auto* delegate = new InstanceCardDelegate(this);
         view->setItemDelegate(delegate);
         view->setFrameShape(QFrame::NoFrame);
+        view->setCardMode(true);
         // do not show ugly blue border on the mac
         view->setAttribute(Qt::WA_MacShowFocusRect, false);
-        connect(delegate, &ListViewDelegate::textChanged, this, &MainWindow::handleInstanceRename);
+        connect(delegate, &ListViewDelegate::textChanged, this, &MainWindow::handleInstanceRename,
+                Qt::QueuedConnection);  // the editor is closed before the question about the folder
 
         view->installEventFilter(this);
         view->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -331,7 +333,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setSourceOfGroupCollapseStatus(
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
-        ui->horizontalLayout->addWidget(view);
+        createMasonLayout();
     }
     // The cat background
     {
@@ -344,16 +346,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     // Togglable status bar
     {
-        bool statusBarVisible = APPLICATION->settings()->get("StatusBarVisible").toBool();
-        ui->actionToggleStatusBar->setChecked(statusBarVisible);
-        connect(ui->actionToggleStatusBar, &QAction::toggled, this, &MainWindow::setStatusBarVisibility);
-        setStatusBarVisibility(statusBarVisible);
+        // everything it shows is in the instance panel
+        ui->actionToggleStatusBar->setVisible(false);
+        statusBar()->hide();
     }
 
     // Lock toolbars
     {
         bool toolbarsLocked = APPLICATION->settings()->get("ToolbarsLocked").toBool();
         ui->actionLockToolbars->setChecked(toolbarsLocked);
+        ui->actionLockToolbars->setVisible(false);
         connect(ui->actionLockToolbars, &QAction::toggled, this, &MainWindow::lockToolbars);
         lockToolbars(toolbarsLocked);
     }
@@ -423,6 +425,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(ui->actionUndoTrashInstance, &QAction::triggered, this, &MainWindow::undoTrashInstance);
 
     setSelectedInstanceById(APPLICATION->settings()->get("SelectedInstance").toString());
+    selectAnyInstance();
 
     // removing this looks stupid
     view->setFocus();
@@ -452,6 +455,8 @@ void MainWindow::retranslateUi()
     }
 
     ui->retranslateUi(this);
+    m_sidebar->retranslate();
+    m_panel->retranslate();
 
     MinecraftAccountPtr defaultAccount = APPLICATION->accounts()->defaultAccount();
     if (defaultAccount) {
@@ -594,7 +599,10 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
 void MainWindow::updateMainToolBar()
 {
     ui->menuBar->setVisible(APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
-    ui->mainToolBar->setVisible(ui->menuBar->isNativeMenuBar() || !APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
+    // the side panels replace all toolbars
+    ui->mainToolBar->hide();
+    ui->instanceToolBar->hide();
+    ui->newsToolBar->hide();
 }
 
 void MainWindow::updateLaunchButton()
@@ -1419,9 +1427,7 @@ void MainWindow::globalSettingsClosed()
     updateThemeMenu();
     updateStatusCenter();
     updateCatState();
-    // This needs to be done to prevent UI elements disappearing in the event the config is changed
-    // but Prism Launcher exits abnormally, causing the window state to never be saved:
-    APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(saveState().toBase64()));
+    m_panel->refresh();
     update();
 }
 
@@ -1619,8 +1625,12 @@ void MainWindow::on_actionViewSelectedInstFolder_triggered()
 
 void MainWindow::closeEvent(QCloseEvent* event)
 {
+    if (!m_panel->saveAll()) {
+        event->ignore();
+        return;
+    }
     // Save the window state and geometry.
-    APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(saveState().toBase64()));
+    APPLICATION->settings()->set("MainWindowSplitter", QString::fromUtf8(m_splitter->saveState().toBase64()));
     APPLICATION->settings()->set("MainWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
     event->accept();
     emit isClosing();
@@ -1698,8 +1708,101 @@ void MainWindow::startTask(Task* task)
     task->start();
 }
 
+void MainWindow::createMasonLayout()
+{
+    InstancePanel::Actions actions;
+    actions.launch = ui->actionLaunchInstance;
+    actions.kill = ui->actionKillInstance;
+    actions.folder = ui->actionViewSelectedInstFolder;
+    actions.icon = ui->actionChangeInstIcon;
+    actions.create = ui->actionAddInstance;
+    actions.more = { ui->actionRenameInstance,         ui->actionChangeInstGroup, ui->actionCopyInstance,  ui->actionExportInstance,
+                     ui->actionCreateInstanceShortcut, ui->actionDeleteInstance };
+
+    auto* launcherMenu = new QMenu(this);
+    launcherMenu->addAction(ui->actionSettings);
+    launcherMenu->addAction(ui->actionChangeTheme);
+    launcherMenu->addMenu(ui->foldersMenu);
+    launcherMenu->addMenu(ui->helpMenu);
+    launcherMenu->addSeparator();
+    launcherMenu->addAction(ui->actionCheckUpdate);
+    launcherMenu->addAction(ui->actionUndoTrashInstance);
+
+    m_panel = new InstancePanel(actions, this);
+    connect(m_panel, &InstancePanel::versionChanged, view->viewport(), qOverload<>(&QWidget::update));
+    m_sidebar = new InstanceSidebar(view, ui->actionAddInstance, ui->actionAccountsButton, launcherMenu, this);
+    connect(m_sidebar, &InstanceSidebar::searchChanged, this, &MainWindow::filterInstances);
+
+    m_splitter = new QSplitter(Qt::Horizontal, this);
+    m_splitter->setObjectName("mainSplitter");
+    m_splitter->setChildrenCollapsible(false);
+    m_splitter->setHandleWidth(4);
+    m_splitter->addWidget(m_sidebar);
+    m_splitter->addWidget(m_panel);
+    m_splitter->setStretchFactor(0, 0);
+    m_splitter->setStretchFactor(1, 1);
+    m_splitter->setSizes({ InstanceSidebar::DefaultWidth, width() });
+    m_splitter->restoreState(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowSplitter").toString().toUtf8()));
+    ui->horizontalLayout->addWidget(m_splitter);
+
+    // shortcuts of actions do not work while their menus and toolbars are hidden
+    for (QAction* action : findChildren<QAction*>()) {
+        if (!action->shortcut().isEmpty()) {
+            addAction(action);
+        }
+    }
+}
+
+void MainWindow::selectAnyInstance()
+{
+    if (m_selectedInstance == nullptr && proxymodel->rowCount() > 0) {
+        view->selectionModel()->setCurrentIndex(proxymodel->index(0, 0), QItemSelectionModel::ClearAndSelect);
+    }
+}
+
+void MainWindow::filterInstances(const QString& text)
+{
+    // the panel stays on the same instance while the list around it changes
+    m_filtering = true;
+    const QString selected = m_selectedInstance ? m_selectedInstance->id() : QString();
+    proxymodel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+    proxymodel->setFilterFixedString(text.trimmed());
+    if (const QModelIndex index = proxymodel->mapFromSource(APPLICATION->instances()->getInstanceIndexById(selected)); index.isValid()) {
+        view->selectionModel()->setCurrentIndex(index, QItemSelectionModel::ClearAndSelect);
+    } else {
+        view->selectionModel()->clear();
+    }
+    m_filtering = false;
+}
+
+bool MainWindow::showInstance(MinecraftInstance* instance, const QString& page)
+{
+    if (m_selectedInstance != instance) {
+        m_sidebar->clearSearch();
+        setSelectedInstanceById(instance->id());
+    }
+    if (m_selectedInstance != instance) {
+        return false;
+    }
+    m_panel->selectPage(page);
+    if (isMinimized()) {
+        showNormal();
+    }
+    raise();
+    activateWindow();
+    return true;
+}
+
+bool MainWindow::saveInstance(MinecraftInstance* instance)
+{
+    return m_panel->instance() != instance || m_panel->saveAll();
+}
+
 void MainWindow::instanceChanged(const QModelIndex& current, [[maybe_unused]] const QModelIndex& previous)
 {
+    if (m_filtering) {
+        return;
+    }
     if (!current.isValid()) {
         APPLICATION->settings()->set("SelectedInstance", QString());
         selectionBad();
@@ -1724,6 +1827,7 @@ void MainWindow::instanceChanged(const QModelIndex& current, [[maybe_unused]] co
         updateInstanceToolIcon(m_selectedInstance->iconKey());
 
         updateLaunchButton();
+        m_panel->setInstance(m_selectedInstance);
 
         APPLICATION->settings()->set("SelectedInstance", m_selectedInstance->id());
 
@@ -1754,6 +1858,7 @@ void MainWindow::selectionBad()
 {
     // start by reseting everything...
     m_selectedInstance = nullptr;
+    m_panel->setInstance(nullptr);
     m_statusLeft->setText(tr("No instance selected"));
 
     statusBar()->clearMessage();
@@ -1765,6 +1870,7 @@ void MainWindow::selectionBad()
 
     // ...and then see if we can enable the previously selected instance
     setSelectedInstanceById(APPLICATION->settings()->get("SelectedInstance").toString());
+    selectAnyInstance();
 }
 
 void MainWindow::checkInstancePathForProblems()

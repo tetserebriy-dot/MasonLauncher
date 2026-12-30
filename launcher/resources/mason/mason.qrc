@@ -1,0 +1,10 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/mason">
+        <file>theme.qss</file>
+        <file>arrow-down.svg</file>
+        <file>arrow-down-dark.svg</file>
+        <file>check.svg</file>
+        <file>radio.svg</file>
+    </qresource>
+</RCC>
