@@ -47,6 +47,7 @@ class QLayout;
 class IconLabel;
 class QSortFilterProxyModel;
 class PageModel;
+class QComboBox;
 class QLabel;
 class QListView;
 class QLineEdit;
@@ -90,9 +91,11 @@ class PageContainer : public QWidget, public BasePageContainer {
 
     void changeEvent(QEvent*) override;
 
-    void hidePageList() { m_pageList->hide(); }
+    void hidePageList();
     /// Show pages as tabs at the top instead of the list at the side. A single page needs no tabs.
     void useTabs();
+    /// Show pages in the returned drop-down list instead of the list at the side. The caller places it.
+    QComboBox* usePageSelector();
 
    private:
     void createUI();
@@ -116,6 +119,7 @@ class PageContainer : public QWidget, public BasePageContainer {
     PageModel* m_model;
     QStackedLayout* m_pageStack;
     QListView* m_pageList;
+    QWidget* m_tabs = nullptr;
     QLabel* m_header;
     QGridLayout* m_layout;
 };

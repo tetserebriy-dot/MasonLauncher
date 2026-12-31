@@ -28,4 +28,6 @@ struct OAuth2ServerInfo {
     QUrl authorizationUrl;
     QUrl accessTokenUrl;
     QUrl deviceCodeUrl;
+    /// Host of the address the browser returns to. It must be the same as in the registration of the application.
+    QString callbackHost;
 };

@@ -25,8 +25,8 @@
 #include "steps/ElyYggdrasilTokenStep.h"
 
 // Custom
-#include "steps/CustomGetSkinStep.h"
 #include "steps/CustomAuthStep.h"
+#include "steps/CustomGetSkinStep.h"
 #include "steps/CustomRefreshStep.h"
 
 AuthFlow::AuthFlow(AccountData* data, Action action, QString password) : Task(), m_data(data)
@@ -43,6 +43,7 @@ AuthFlow::AuthFlow(AccountData* data, Action action, QString password) : Task(),
                 .authorizationUrl = QUrl("https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize"),
                 .accessTokenUrl = QUrl("https://login.microsoftonline.com/consumers/oauth2/v2.0/token"),
                 .deviceCodeUrl = QUrl("https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode"),
+                .callbackHost = "localhost",  // the Azure portal does not accept 127.0.0.1
             };
         } else if (type == AccountType::Elyby) {
             info = OAuth2ServerInfo{
@@ -52,6 +53,7 @@ AuthFlow::AuthFlow(AccountData* data, Action action, QString password) : Task(),
                 .authorizationUrl = QUrl("https://account.ely.by/oauth2/v1"),
                 .accessTokenUrl = QUrl("https://account.ely.by/api/oauth2/v1/token"),
                 .deviceCodeUrl = QUrl("https://account.ely.by/api/oauth2/v1/devicecode"),
+                .callbackHost = "127.0.0.1",
             };
         }
 

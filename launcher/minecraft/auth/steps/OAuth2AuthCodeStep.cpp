@@ -120,6 +120,9 @@ OAuth2AuthCodeStep::OAuth2AuthCodeStep(AccountData* data, OAuth2ServerInfo info,
 
     {
         auto replyHandler = new LoggingOAuthHttpServerReplyHandler(this);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+        replyHandler->setCallbackHost(m_info.callbackHost);
+#endif
         replyHandler->setCallbackText(QString(R"XXX(
     <noscript>
       <meta http-equiv="Refresh" content="0; URL=%1" />

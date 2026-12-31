@@ -39,6 +39,7 @@
 #include "BuildConfig.h"
 #include "PageContainer_p.h"
 
+#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QGridLayout>
 #include <QLabel>
@@ -192,6 +193,35 @@ void PageContainer::createUI()
     setLayout(m_layout);
 }
 
+void PageContainer::hidePageList()
+{
+    m_pageList->hide();
+    if (m_tabs) {
+        m_tabs->hide();
+    }
+}
+
+QComboBox* PageContainer::usePageSelector()
+{
+    m_pageList->hide();
+    m_header->hide();
+
+    auto* selector = new QComboBox(this);
+    selector->setIconSize({ 18, 18 });
+    selector->setMaxVisibleItems(20);
+    for (auto* page : m_model->pages()) {
+        if (page->shouldDisplay()) {
+            selector->addItem(page->icon(), page->displayName(), page->id());
+        }
+    }
+    const auto show = [selector](const BasePage* page) { selector->setCurrentIndex(page ? selector->findData(page->id()) : -1); };
+    show(m_currentPage);
+    connect(selector, &QComboBox::activated, this, [this, selector] { selectPage(selector->currentData().toString()); });
+    connect(this, &PageContainer::selectedPageChanged, selector,
+            [show](const BasePage* /*previous*/, const BasePage* selected) { show(selected); });
+    return selector;
+}
+
 void PageContainer::useTabs()
 {
     m_pageList->hide();
@@ -225,6 +255,7 @@ void PageContainer::useTabs()
     }
     row->addStretch();
     tabs->setVisible(count > 1);
+    m_tabs = tabs;
     m_layout->addWidget(tabs, 0, 0, 1, 2);
 }
 

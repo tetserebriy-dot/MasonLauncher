@@ -544,4 +544,11 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
         <translation>Докладніше</translation>
     </message>
 </context>
+<context>
+    <name>NewInstanceDialog</name>
+    <message>
+        <source>&amp;Source:</source>
+        <translation>&amp;Джерело:</translation>
+    </message>
+</context>
 </TS>

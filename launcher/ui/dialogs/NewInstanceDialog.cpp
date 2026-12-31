@@ -108,13 +108,17 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
 
     // NOTE: m_buttons must be initialized before PageContainer, because it indirectly accesses m_buttons through setSuggestedPack! Do not
     // move this below.
-    m_buttons = new QDialogButtonBox(QDialogButtonBox::Help | QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    m_buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
 
     m_container = new PageContainer(this, {}, this);
     m_container->useSidebarStyle(false);
     m_container->setSizePolicy(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Expanding);
     m_container->layout()->setContentsMargins(0, 0, 0, 0);
     ui->verticalLayout->insertWidget(2, m_container);
+
+    auto* source = m_container->usePageSelector();
+    ui->sourceLabel->setBuddy(source);
+    ui->gridLayout_2->addWidget(source, 2, 2, 1, 3);
 
     m_copyTemplateDirCheckbox = new QCheckBox(this);
     m_copyTemplateDirCheckbox->setText(tr("Use instance template"));
@@ -171,12 +175,6 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     cancelButton->setText(tr("Cancel"));
     connect(cancelButton, &QPushButton::clicked, this, &NewInstanceDialog::reject);
 
-    auto* helpButton = m_buttons->button(QDialogButtonBox::Help);
-    helpButton->setDefault(false);
-    helpButton->setAutoDefault(false);
-    helpButton->setText(tr("Help"));
-    connect(helpButton, &QPushButton::clicked, m_container, &PageContainer::help);
-
     if (!url.isEmpty()) {
         QUrl actualUrl(url);
         const auto packId = extraInfo.value("pack_id");
@@ -196,20 +194,16 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
 
     updateDialogState();
 
-    if (APPLICATION->settings()->get("NewInstanceGeometry").isValid()) {
-        restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("NewInstanceGeometry").toString().toUtf8()));
-    } else {
-        auto* screen = parent->screen();
-        auto geometry = screen->availableSize();
-        resize(width(), qMin(geometry.height() - 50, 710));
-    }
+    setMinimumSize(800, 560);
+    resize(parent->window()->size() * 0.92);
+    restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("NewInstanceWindow").toString().toUtf8()));
 
     connect(m_container, &PageContainer::selectedPageChanged, this, &NewInstanceDialog::selectedPageChanged);
 }
 
 void NewInstanceDialog::reject()
 {
-    APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    APPLICATION->settings()->set("NewInstanceWindow", QString::fromUtf8(saveGeometry().toBase64()));
 
     // This is just so that the pages get the close() call and can react to it, if needed.
     m_container->prepareToClose();
@@ -230,7 +224,7 @@ void NewInstanceDialog::accept()
         return;
     }
 
-    APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    APPLICATION->settings()->set("NewInstanceWindow", QString::fromUtf8(saveGeometry().toBase64()));
     importIconNow();
 
     // This is just so that the pages get the close() call and can react to it, if needed.
@@ -448,7 +442,7 @@ void NewInstanceDialog::importIconNow()
         m_instIconKey = m_importIconName.mid(0, m_importIconName.lastIndexOf('.'));
         m_importIcon = false;
     }
-    APPLICATION->settings()->set("NewInstanceGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    APPLICATION->settings()->set("NewInstanceWindow", QString::fromUtf8(saveGeometry().toBase64()));
 }
 
 bool NewInstanceDialog::eventFilter(QObject* watched, QEvent* event)

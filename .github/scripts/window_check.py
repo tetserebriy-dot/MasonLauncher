@@ -102,6 +102,12 @@ def click(x, y, times=1):
     time.sleep(1)
 
 
+def press(key):
+    user32.keybd_event(key, 0, 0, 0)
+    user32.keybd_event(key, 0, 2, 0)
+    time.sleep(0.4)
+
+
 def main():
     launcher, pictures = Path(sys.argv[1]), Path(sys.argv[2])
     pictures.mkdir(parents=True, exist_ok=True)
@@ -168,6 +174,25 @@ def main():
         time.sleep(12)
         picture("download")
         print("windows:", windows_of(process.pid))
+        dialog = next((w for w, title in windows_of(process.pid) if not title.startswith("Mason Launcher")), None)
+        check("download window is shown", dialog is not None, True)
+        press(0x1B)
+
+        click(moved[0] + 240, moved[1] + 74)
+        time.sleep(4)
+        dialog = next((w for w, title in windows_of(process.pid) if not title.startswith("Mason Launcher")), None)
+        check("new instance window is shown", dialog is not None, True)
+        if dialog:
+            place = rect_of(dialog)
+            click(place[0] + 500, place[1] + 134)
+            picture("sources")
+            for _ in range(6):  # Modrinth
+                press(0x28)
+            press(0x0D)
+            time.sleep(12)
+            click(place[0] + 200, place[1] + 330)
+            time.sleep(5)
+            picture("new-instance")
         check("still running", process.poll(), None)
     finally:
         process.kill()
@@ -178,7 +203,7 @@ def main():
 main()
 if os.environ.get("PRINT_PICTURES"):
     levels = ["notice", "warning", "error"]
-    for level, name in zip(levels, ["main", "maximized", "download"]):
+    for level, name in zip(levels, ["sources", "new-instance", "download"]):
         text = base64.b64encode((Path(sys.argv[2]) / f"{name}.webp").read_bytes()).decode()
         for number in range(0, min(len(text), 39000), 3900):
             print(f"::{level} title={name}-{number // 3900:02}::{text[number:number + 3900]}")

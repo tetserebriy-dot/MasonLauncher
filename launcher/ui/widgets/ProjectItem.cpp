@@ -100,10 +100,11 @@ void ProjectItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
         }
         painter->setFont(font);
 
-        title_height = QFontMetrics(font).height();
+        const QFontMetrics metrics(font);
+        title_height = metrics.height();
 
         // On the top, aligned to the left after the icon
-        painter->drawText(rect.x(), rect.y() + title_height, title);
+        painter->drawText(rect.x(), rect.y() + title_height, metrics.elidedText(title, Qt::ElideRight, remaining_width));
 
         painter->restore();
     }
