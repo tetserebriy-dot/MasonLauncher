@@ -710,6 +710,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("BackupWorlds", true);
         m_settings->registerSetting("StartupAccount", "");
         m_settings->registerSetting("ShowProgressDetails", false);
+        ProgressDialog::rememberDetails(m_settings->get("ShowProgressDetails").toBool(),
+                                        [this](bool shown) { m_settings->set("ShowProgressDetails", shown); });
 
         // Remembered state
         m_settings->registerSetting("LastUsedGroupForNewInstance", QString());

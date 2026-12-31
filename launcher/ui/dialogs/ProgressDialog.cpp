@@ -44,8 +44,6 @@
 #include <QHBoxLayout>
 #include <QToolButton>
 
-#include "Application.h"
-#include "settings/SettingsObject.h"
 #include "tasks/Task.h"
 
 #include "ui/widgets/SubTaskProgressBar.h"
@@ -68,6 +66,12 @@ std::tuple<int, int> map_int_zero_max(T current, T range_max, T range_min)
     return { mapped_current, int_max };
 }
 
+void ProgressDialog::rememberDetails(bool shown, std::function<void(bool)> save)
+{
+    s_showDetails = shown;
+    s_saveDetails = std::move(save);
+}
+
 ProgressDialog::ProgressDialog(QWidget* parent) : QDialog(parent), ui(new Ui::ProgressDialog), m_detailsButton(new QToolButton(this))
 {
     ui->setupUi(this);
@@ -77,9 +81,12 @@ ProgressDialog::ProgressDialog(QWidget* parent) : QDialog(parent), ui(new Ui::Pr
     m_detailsButton->setProperty("role", "action");
     m_detailsButton->setCheckable(true);
     m_detailsButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_detailsButton->setChecked(APPLICATION->settings()->get("ShowProgressDetails").toBool());
+    m_detailsButton->setChecked(s_showDetails);
     connect(m_detailsButton, &QToolButton::toggled, this, [this](bool on) {
-        APPLICATION->settings()->set("ShowProgressDetails", on);
+        s_showDetails = on;
+        if (s_saveDetails) {
+            s_saveDetails(on);
+        }
         updateDetails();
     });
     ui->verticalLayout->removeWidget(ui->skipButton);

@@ -38,6 +38,7 @@
 #include <QDialog>
 #include <QHash>
 #include <QUuid>
+#include <functional>
 #include <memory>
 
 #include "QObjectPtr.h"
@@ -60,6 +61,9 @@ class ProgressDialog : public QDialog {
    public:
     explicit ProgressDialog(QWidget* parent = 0);
     ~ProgressDialog();
+
+    /// The updater uses this window too and has no settings, so the launcher passes them here
+    static void rememberDetails(bool shown, std::function<void(bool)> save);
 
     void updateSize(bool recenterParent = false);
 
@@ -103,6 +107,8 @@ class ProgressDialog : public QDialog {
     /// Bars of separate downloads are shown only on request, the choice is remembered
     void updateDetails();
 
+    static inline bool s_showDetails = false;
+    static inline std::function<void(bool)> s_saveDetails;
     QToolButton* m_detailsButton;
     bool m_is_multi_step = false;
     QHash<QUuid, SubTaskProgressBar*> taskProgress;
