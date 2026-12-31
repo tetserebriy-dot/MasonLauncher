@@ -52,7 +52,15 @@ jobs:
         run: cmake --preset "$CMAKE_PRESET" -D VCPKG_HOST_TRIPLET="$VCPKG_TRIPLET" -D VCPKG_TARGET_TRIPLET="$VCPKG_TRIPLET"
 
       - name: Build
-        run: cmake --build --preset "$CMAKE_PRESET" --config "$BUILD_TYPE"
+        run: |
+          set -o pipefail
+          cmake --build --preset "$CMAKE_PRESET" --config "$BUILD_TYPE" 2>&1 | tee build.log || {
+            code=$?
+            # shown on the page of the run
+            grep -aE "error|FAILED" build.log | head -8 | tr -d '\r' | sed 's/^/::error::/'
+            tail -5 build.log | tr -d '\r' | sed 's/^/::error::/'
+            exit $code
+          }
 
       - name: Test
         run: ctest --preset "$CMAKE_PRESET" --build-config "$BUILD_TYPE"
