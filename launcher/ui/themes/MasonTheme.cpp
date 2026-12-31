@@ -9,6 +9,45 @@
 #include "FileSystem.h"
 #include "Json.h"
 
+namespace {
+const QString c_pixel = QStringLiteral("mason-pixel");
+
+QString readStyle(const QString& folder)
+{
+    const QString style = folder + "/style.css";
+    if (!QFileInfo::exists(style)) {
+        return {};
+    }
+    const auto data = FS::read(style);
+    if (!data) {
+        qWarning() << "Could not read" << style << data.error();
+        return {};
+    }
+    return QString::fromUtf8(*data) + "\n";
+}
+
+/// Values that the theme does not have are taken from the built-in pixel theme
+QJsonObject withPixelBase(QJsonObject root, const QString& pixelFolder)
+{
+    const auto base = Json::requireObject(pixelFolder + "/theme.json", "theme.json");
+    if (!base) {
+        return root;
+    }
+    auto colors = base->value("colors").toObject();
+    const auto own = root["colors"].toObject();
+    for (auto it = own.begin(); it != own.end(); ++it) {
+        colors[it.key()] = it.value();
+    }
+    root["colors"] = colors;
+    for (const auto* key : { "font", "playFont", "cardRadius" }) {
+        if (!root.contains(QLatin1String(key))) {
+            root[QLatin1String(key)] = base->value(QLatin1String(key));
+        }
+    }
+    return root;
+}
+}  // namespace
+
 MasonTheme::MasonTheme(const QFileInfo& themeJson)
 {
     m_folder = themeJson.absolutePath();
@@ -25,22 +64,28 @@ MasonTheme::MasonTheme(const QFileInfo& themeJson)
     if (const auto author = root->value("author").toString(); !author.isEmpty()) {
         m_tooltip = author;
     }
-    m_skin = ThemeSkin::fromJson(*root, m_folder);
-
-    if (const QString style = m_folder + "/style.css"; QFileInfo::exists(style)) {
-        if (const auto data = FS::read(style)) {
-            m_extraStyle = QString::fromUtf8(*data);
-        } else {
-            qWarning() << "Could not read" << style << data.error();
-        }
+    m_resources << m_folder + "/resources";
+    if (root->value("base").toString() == c_pixel) {
+        Q_INIT_RESOURCE(mason);
+        const QString pixel = ":/mason/" + c_pixel;
+        m_resources << pixel + "/resources";
+        m_extraStyle = readStyle(pixel);
+        m_skin = ThemeSkin::fromJson(withPixelBase(*root, pixel), m_resources);
+    } else {
+        m_skin = ThemeSkin::fromJson(*root, m_resources);
     }
+    m_extraStyle += readStyle(m_folder);
 }
 
 bool MasonTheme::accepts(const QFileInfo& themeJson)
 {
     const auto root = Json::requireObject(themeJson.absoluteFilePath(), "theme.json");
     // a broken file is accepted too, to tell the author what is wrong with it
-    return !root || root->value("base").toString() == "mason";
+    if (!root) {
+        return true;
+    }
+    const QString base = root->value("base").toString();
+    return base == "mason" || base == c_pixel;
 }
 
 QPalette MasonTheme::colorScheme()
@@ -74,15 +119,11 @@ QString MasonTheme::appStyleSheet()
         qWarning() << "Mason theme style is missing:" << file.errorString();
         return {};
     }
-    return m_skin.styleSheet(QString::fromUtf8(file.readAll()) + "\n" + m_extraStyle);
+    return m_skin.styleSheet(QString::fromUtf8(file.readAll()) + "\n" + m_extraStyle, m_playFontFamily);
 }
 
 QStringList MasonTheme::searchPaths()
 {
     // a theme can replace any of the built-in small pictures, for example arrow-down.svg
-    QStringList paths;
-    if (!m_folder.isEmpty()) {
-        paths << m_folder + "/resources";
-    }
-    return paths << ":/mason";
+    return m_resources + QStringList{ ":/mason" };
 }

@@ -1,7 +1,7 @@
 /* Mason: плоская тёмная тема. @имя - цвет из "colors" темы, см. ui/mason/ThemeSkin.cpp.
    Имена для своих тем: #instanceSidebar, #instanceSearch, #accountButton, #instancePanel,
    #instanceIcon, #instanceName, #folderButton, #launchButton,
-   [role="tab"], [role="mainAction"], [role="action"], [role="hint"], [role="notice"]. */
+   #instanceBanner, #pageCard, [role="nav"], [role="mainAction"], [role="action"], [role="hint"], [role="notice"]. */
 
 QToolTip { background: @control; color: @text; border: 1px solid @border; padding: 4px 6px; }
 
@@ -9,14 +9,14 @@ QToolTip { background: @control; color: @text; border: 1px solid @border; paddin
 #instanceSidebar, #instanceSidebar QAbstractItemView { background: @sidebar; }
 #mainSplitter::handle { background: @sidebar; }
 #mainSplitter::handle:hover { background: @accent; }
-#instanceName { font-size: 20px; font-weight: 600; }
+#instanceName { font-size: 22px; font-weight: 600; }
 QLabel[role="hint"] { color: @textMuted; }
 QLabel[role="notice"] { color: @notice; padding-top: 6px; }
 
 #instanceIcon { border: none; background: transparent; padding: 0; }
 #folderButton { border-radius: 8px; }
 
-#launchButton { background: @accent; color: @accentText; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; padding: 0 18px; }
+#launchButton { background: @accent; color: @accentText; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; padding: 0 18px; }
 #launchButton:hover { background: @accentHover; }
 #launchButton:pressed { background: @accentPressed; }
 #launchButton:disabled { background: @border; color: @textMuted; }
@@ -26,15 +26,18 @@ QLabel[role="notice"] { color: @notice; padding-top: 6px; }
 #launchButton[running="true"] { background: @stop; color: @stopText; }
 #launchButton[running="true"]:hover { background: @stopHover; }
 
-QToolButton[role="tab"] { background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; color: @textMuted; padding: 6px 0; font-weight: 500; }
-QToolButton[role="tab"]:hover, QToolButton[role="tab"]:pressed { color: @text; background: transparent; }
-QToolButton[role="tab"]:checked { color: @text; border-bottom-color: @accent; }
-QToolButton[role="tab"]::menu-indicator { image: url(theme:arrow-down.svg); subcontrol-position: right center; width: 12px; height: 12px; }
-QToolButton[role="tab"][popupMode="2"] { padding-right: 16px; }
+#instanceBanner { background: @banner; }
+#instanceStatus { color: @textMuted; }
+#pageCard { background: @card; border-radius: 10px; }
 #accountButton { text-align: left; padding: 0 20px 0 6px; }
 
 /* ---------- кнопки ---------- */
 QToolButton { background: transparent; border: none; border-radius: 6px; padding: 4px; color: @text; }
+QToolButton[role="nav"] { text-align: left; color: @textMuted; padding: 7px 28px 7px 10px; border-left: 3px solid transparent; }
+QToolButton[role="nav"]:hover { background: @hover; color: @text; }
+QToolButton[role="nav"]:checked { background: @selected; color: @text; border-left-color: @accent; }
+QToolButton[role="nav"]::menu-indicator { right: 8px; }
+QLabel[role="count"] { color: @textMuted; }
 QToolButton[role="action"], QToolButton[role="mainAction"] { padding: 7px 12px; }
 QToolButton[role="mainAction"] { background: @control; color: @text; font-weight: 500; }
 QToolButton[role="mainAction"]:hover { background: @controlHover; }

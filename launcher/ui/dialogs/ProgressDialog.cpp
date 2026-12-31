@@ -41,6 +41,11 @@
 #include <QKeyEvent>
 #include <limits>
 
+#include <QHBoxLayout>
+#include <QToolButton>
+
+#include "Application.h"
+#include "settings/SettingsObject.h"
 #include "tasks/Task.h"
 
 #include "ui/widgets/SubTaskProgressBar.h"
@@ -63,10 +68,29 @@ std::tuple<int, int> map_int_zero_max(T current, T range_max, T range_min)
     return { mapped_current, int_max };
 }
 
-ProgressDialog::ProgressDialog(QWidget* parent) : QDialog(parent), ui(new Ui::ProgressDialog)
+ProgressDialog::ProgressDialog(QWidget* parent) : QDialog(parent), ui(new Ui::ProgressDialog), m_detailsButton(new QToolButton(this))
 {
     ui->setupUi(this);
     ui->taskProgressScrollArea->setHidden(true);
+
+    m_detailsButton->setText(tr("Details"));
+    m_detailsButton->setProperty("role", "action");
+    m_detailsButton->setCheckable(true);
+    m_detailsButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_detailsButton->setChecked(APPLICATION->settings()->get("ShowProgressDetails").toBool());
+    connect(m_detailsButton, &QToolButton::toggled, this, [this](bool on) {
+        APPLICATION->settings()->set("ShowProgressDetails", on);
+        updateDetails();
+    });
+    ui->verticalLayout->removeWidget(ui->skipButton);
+    ui->skipButton->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    auto* buttons = new QHBoxLayout;
+    buttons->addWidget(m_detailsButton);
+    buttons->addStretch();
+    buttons->addWidget(ui->skipButton);
+    ui->verticalLayout->addLayout(buttons);
+    updateDetails();
+
     this->setWindowFlags(this->windowFlags() & ~Qt::WindowContextHelpButtonHint);
     setAttribute(Qt::WidgetAttribute::WA_QuitOnClose, true);
     changeProgress(0, 100);
@@ -115,8 +139,8 @@ void ProgressDialog::updateSize(bool recenterParent)
     minHeight += ui->globalProgressBar->minimumSize().height() + ui->verticalLayout->spacing();
     if (!ui->taskProgressScrollArea->isHidden())
         minHeight += ui->taskProgressScrollArea->minimumSizeHint().height() + ui->verticalLayout->spacing();
-    if (ui->skipButton->isVisible())
-        minHeight += ui->skipButton->height() + ui->verticalLayout->spacing();
+    if (ui->skipButton->isVisible() || !m_detailsButton->isHidden())
+        minHeight += ui->skipButton->sizeHint().height() + ui->verticalLayout->spacing();
     minHeight = std::max(minHeight, 60);
     QSize minSize = QSize(480, minHeight);
 
@@ -166,8 +190,7 @@ int ProgressDialog::execWithTask(Task* task)
     this->m_taskConnections.push_back(connect(task, &Task::abortButtonTextChanged, ui->skipButton, &QPushButton::setText));
 
     m_is_multi_step = task->isMultiStep();
-    ui->taskProgressScrollArea->setHidden(!m_is_multi_step);
-    updateSize();
+    updateDetails();
 
     // It's a good idea to start the task after we entered the dialog's event loop :^)
     if (!task->isRunning()) {
@@ -234,6 +257,17 @@ void ProgressDialog::changeStatus([[maybe_unused]] const QString& status)
     updateSize();
 }
 
+void ProgressDialog::updateDetails()
+{
+    const bool shown = m_detailsButton->isChecked();
+    m_detailsButton->setArrowType(shown ? Qt::DownArrow : Qt::RightArrow);
+    m_detailsButton->setVisible(m_is_multi_step);
+    ui->taskProgressScrollArea->setHidden(!m_is_multi_step || !shown);
+    // speed and size of the current file jump as much as the bars
+    ui->globalStatusDetailsLabel->setHidden(m_is_multi_step && !shown);
+    updateSize();
+}
+
 void ProgressDialog::addTaskProgress(const TaskStepProgress& progress)
 {
     SubTaskProgressBar* task_bar = new SubTaskProgressBar(this);
@@ -243,10 +277,9 @@ void ProgressDialog::addTaskProgress(const TaskStepProgress& progress)
 
 void ProgressDialog::changeStepProgress(const TaskStepProgress& task_progress)
 {
-    m_is_multi_step = true;
-    if (ui->taskProgressScrollArea->isHidden()) {
-        ui->taskProgressScrollArea->setHidden(false);
-        updateSize();
+    if (!m_is_multi_step) {
+        m_is_multi_step = true;
+        updateDetails();
     }
 
     if (!taskProgress.contains(task_progress.uid))

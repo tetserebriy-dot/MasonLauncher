@@ -66,6 +66,7 @@ class ITheme {
     virtual LogColors logColorScheme() { return defaultLogColors(colorScheme()); }
     virtual QStringList searchPaths() { return {}; }
     virtual ThemeSkin skin() { return {}; }
+    virtual void setPlayFontFamily(const QString& /*family*/) {}
 
     static QPalette fadeInactive(QPalette in, qreal bias, QColor color);
     static LogColors defaultLogColors(const QPalette& palette);

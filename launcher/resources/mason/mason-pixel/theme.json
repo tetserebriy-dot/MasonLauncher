@@ -28,6 +28,17 @@
         "stopText": "#1f0c05",
         "notice": "#e0b45c",
         "error": "#ff9672",
-        "link": "#e0a24a"
-    }
+        "link": "#e0a24a",
+        "banner": "#3d2d14",
+        "card": "#211a10",
+        "controlLight": "#8a6126",
+        "controlDark": "#17110a",
+        "accentLight": "#e0a24a",
+        "accentDark": "#6b420e",
+        "stopLight": "#dd7c58",
+        "stopDark": "#6b2a14",
+        "disabled": "#33291a",
+        "disabledText": "#7d6c50"
+    },
+    "playFont": { "file": "play-font.ttf", "size": 16 }
 }

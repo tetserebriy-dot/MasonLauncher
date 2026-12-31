@@ -20,6 +20,7 @@
 
 #include <QDir>
 #include <QFont>
+#include <QObject>
 #include <QLoggingCategory>
 #include <QString>
 #include <memory>
@@ -35,10 +36,12 @@ inline auto themeWarningLog() {
     return qWarning() << "[Theme]";
 }
 
-class ThemeManager {
+class ThemeManager : public QObject {
+    Q_OBJECT
+
    public:
     ThemeManager();
-    ~ThemeManager();
+    ~ThemeManager() override;
 
     QList<IconTheme*> getValidIconThemes();
     QList<ITheme*> getValidApplicationThemes();
@@ -75,9 +78,14 @@ class ThemeManager {
     LogColors m_logColors;
     ThemeSkin m_skin;
     QFont m_defaultFont;
-    int m_themeFont = -1;
+    QFont m_font;
+    QList<int> m_themeFonts;
+    bool m_fontUpdatePending = false;
 
-    void applyThemeFont();
+    QString loadFont(const ThemeSkin::Font& font);
+    void applyThemeFont(ITheme* theme);
+    void setWidgetFonts();
+    bool eventFilter(QObject* watched, QEvent* event) override;
     void initializeThemes();
     void initializeCatPacks();
     QString addTheme(std::unique_ptr<ITheme> theme);

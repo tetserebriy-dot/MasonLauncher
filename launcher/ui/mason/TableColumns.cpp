@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "TableColumns.h"
 
+#include <QEvent>
 #include <QHeaderView>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -12,6 +13,10 @@
 #include "Application.h"
 #include "settings/SettingsObject.h"
 
+namespace {
+constexpr int c_minimumStretched = 190;
+}  // namespace
+
 TableColumns::TableColumns(QTreeView* table, const QString& id, int stretched, int fixed)
     : QObject(table), m_table(table), m_setting(QStringLiteral("UI/%1/TableLayout").arg(id)), m_stretched(stretched), m_fixed(fixed)
 {
@@ -19,7 +24,13 @@ TableColumns::TableColumns(QTreeView* table, const QString& id, int stretched, i
     auto* header = m_table->header();
     header->setStretchLastSection(false);
     header->setResizeContentsPrecision(200);
-    connect(header, &QHeaderView::sectionResized, this, &TableColumns::save);
+    m_table->viewport()->installEventFilter(this);
+    connect(header, &QHeaderView::sectionResized, this, [this](int logical) {
+        if (logical != m_stretched) {
+            fitStretched();
+        }
+        save();
+    });
     connect(header, &QHeaderView::sectionMoved, this, [this, header](int /*logical*/, int from, int to) {
         if (!m_applying && (from < m_fixed || to < m_fixed)) {
             m_applying = true;
@@ -60,6 +71,38 @@ void TableColumns::apply()
         header->moveSection(header->visualIndex(known ? order[i].toInt() : i), i);
     }
     m_applying = false;
+    fitStretched();
+}
+
+void TableColumns::fitStretched()
+{
+    if (m_applying) {
+        return;
+    }
+    auto* header = m_table->header();
+    int others = 0;
+    for (int i = 0; i < header->count(); i++) {
+        if (i != m_stretched && !header->isSectionHidden(i)) {
+            others += header->sectionSize(i);
+        }
+    }
+    const bool narrow = m_table->viewport()->width() - others < c_minimumStretched;
+    m_applying = true;
+    if (narrow) {
+        header->setSectionResizeMode(m_stretched, QHeaderView::Fixed);
+        header->resizeSection(m_stretched, c_minimumStretched);
+    } else {
+        header->setSectionResizeMode(m_stretched, QHeaderView::Stretch);
+    }
+    m_applying = false;
+}
+
+bool TableColumns::eventFilter(QObject* watched, QEvent* event)
+{
+    if (event->type() == QEvent::Resize) {
+        fitStretched();
+    }
+    return QObject::eventFilter(watched, event);
 }
 
 void TableColumns::save()

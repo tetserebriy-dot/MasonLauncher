@@ -69,6 +69,7 @@ class InstancePanel : public QWidget, public BasePageContainer {
         std::function<bool()> visible;
         BasePage* page = nullptr;
         QToolButton* tab = nullptr;
+        QLabel* count = nullptr;
     };
 
     void createLayout();
@@ -79,7 +80,10 @@ class InstancePanel : public QWidget, public BasePageContainer {
     void updateTabs();
     void fillMoreMenu();
     void updateLaunchButton();
-    int modCount() const;
+    /// Number of files or folders of the page, 0 if it is not counted
+    int countOf(const QString& id) const;
+    QWidget* createBanner();
+    QWidget* createNavigation();
 
     Actions m_actions;
     QPointer<MinecraftInstance> m_instance;
@@ -93,7 +97,6 @@ class InstancePanel : public QWidget, public BasePageContainer {
     QToolButton* m_folder;
     QToolButton* m_launch;
     VersionBar* m_versions;
-    QHBoxLayout* m_tabs;
     QToolButton* m_more;
     QMenu* m_moreMenu;
     QStackedWidget* m_pages;

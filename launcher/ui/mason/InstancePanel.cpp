@@ -4,6 +4,7 @@
 #include <QAction>
 #include <QDateTime>
 #include <QDir>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
@@ -38,9 +39,37 @@
 #include "ui/pages/instance/WorldListPage.h"
 
 namespace {
-constexpr int c_maxContentWidth = 1040;
-/// Pages with their own tab, the rest is in the "More" menu.
-const QStringList c_tabs = { "mods", "worlds", "servers", "resourcepacks", "shaderpacks", "screenshots" };
+constexpr int c_maxContentWidth = 1320;
+constexpr int c_navigationWidth = 196;
+constexpr int c_margin = 20;
+/// The gap between the icon and the text of a button can not be set
+const QString c_iconGap = QStringLiteral("  ");
+
+/// Pages that are always in the navigation, the rest is in the "More" menu. An empty line is a gap.
+const QStringList c_navigation = { "mods", "worlds", "servers", "resourcepacks", "shaderpacks", "screenshots", "", "settings", "console" };
+const QHash<QString, QString> c_icons = {
+    { "mods", "loadermods" },
+    { "worlds", "proxy" },
+    { "servers", "server" },
+    { "resourcepacks", "resourcepacks" },
+    { "shaderpacks", "shaderpacks" },
+    { "screenshots", "screenshots" },
+    { "settings", "instance-settings" },
+    { "console", "log" },
+};
+
+/// Keeps the content readable on wide screens
+QWidget* centered(QWidget* content)
+{
+    content->setMaximumWidth(c_maxContentWidth);
+    auto* holder = new QWidget;
+    auto* row = new QHBoxLayout(holder);
+    row->setContentsMargins(0, 0, 0, 0);
+    row->addStretch(1);
+    row->addWidget(content, 1000);
+    row->addStretch(1);
+    return holder;
+}
 
 QWidget* asWidget(BasePage* page)
 {
@@ -64,7 +93,6 @@ InstancePanel::InstancePanel(const Actions& actions, QWidget* parent)
     , m_folder(new QToolButton)
     , m_launch(new QToolButton)
     , m_versions(new VersionBar)
-    , m_tabs(new QHBoxLayout)
     , m_more(new QToolButton)
     , m_moreMenu(new QMenu(this))
     , m_pages(new QStackedWidget)
@@ -135,89 +163,136 @@ void InstancePanel::addEntry(const QString& id, std::function<BasePage*()> creat
     m_entries.append(entry);
 }
 
-void InstancePanel::createLayout()
+QWidget* InstancePanel::createBanner()
 {
     m_icon->setObjectName("instanceIcon");
-    m_icon->setIconSize({ 48, 48 });
+    m_icon->setIconSize({ 64, 64 });
     m_name->setObjectName("instanceName");
     m_name->setTextFormat(Qt::PlainText);
     m_name->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    m_played->setProperty("role", "hint");
+    m_played->setObjectName("instanceStatus");
 
     m_folder->setObjectName("folderButton");
     m_folder->setIcon(QIcon::fromTheme("viewfolder"));
-    m_folder->setIconSize({ 18, 18 });
-    m_folder->setFixedSize(38, 38);
+    m_folder->setIconSize({ 20, 20 });
+    m_folder->setFixedSize(46, 46);
 
     m_launch->setObjectName("launchButton");
-    m_launch->setFixedSize(150, 38);
+    m_launch->setFixedSize(204, 46);
     m_launch->setPopupMode(QToolButton::MenuButtonPopup);
 
     auto* title = new QVBoxLayout;
-    title->setSpacing(2);
+    title->setSpacing(4);
     title->addStretch();
     title->addWidget(m_name);
     title->addWidget(m_played);
     title->addStretch();
 
-    auto* header = new QHBoxLayout;
-    header->setSpacing(14);
-    header->addWidget(m_icon);
-    header->addLayout(title, 1);
-    header->addWidget(m_folder);
-    header->addWidget(m_launch);
+    auto* content = new QWidget;
+    auto* row = new QHBoxLayout(content);
+    row->setContentsMargins(c_margin, 18, c_margin, 18);
+    row->setSpacing(16);
+    row->addWidget(m_icon);
+    row->addLayout(title, 1);
+    row->addWidget(m_folder);
+    row->addWidget(m_launch);
 
-    m_tabs->setSpacing(22);
-    for (Entry& entry : m_entries) {
-        if (!c_tabs.contains(entry.id)) {
+    auto* banner = new SkinBackground("banner");
+    banner->setObjectName("instanceBanner");
+    auto* layout = new QVBoxLayout(banner);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(centered(content));
+    return banner;
+}
+
+QWidget* InstancePanel::createNavigation()
+{
+    auto* navigation = new QWidget;
+    navigation->setFixedWidth(c_navigationWidth);
+    auto* column = new QVBoxLayout(navigation);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(2);
+    column->addWidget(m_versions);
+    column->addSpacing(18);
+
+    const auto setUp = [](QToolButton* button, const QString& icon) {
+        button->setProperty("role", "nav");
+        button->setCheckable(true);
+        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        button->setIcon(QIcon::fromTheme(icon));
+        button->setIconSize({ 18, 18 });
+        button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    };
+    for (const QString& id : c_navigation) {
+        Entry* entry = find(id);
+        if (!entry) {
+            column->addSpacing(14);
             continue;
         }
-        entry.tab = new QToolButton;
-        entry.tab->setCheckable(true);
-        entry.tab->setProperty("role", "tab");
-        connect(entry.tab, &QToolButton::clicked, this, [this, id = entry.id] { selectPage(id); });
-        m_tabs->addWidget(entry.tab);
+        entry->tab = new QToolButton;
+        setUp(entry->tab, c_icons.value(id));
+        connect(entry->tab, &QToolButton::clicked, this, [this, id] { selectPage(id); });
+
+        entry->count = new QLabel(entry->tab);
+        entry->count->setProperty("role", "count");
+        entry->count->setAttribute(Qt::WA_TransparentForMouseEvents);
+        auto* inside = new QHBoxLayout(entry->tab);
+        inside->setContentsMargins(0, 0, 10, 0);
+        inside->addStretch();
+        inside->addWidget(entry->count);
+        column->addWidget(entry->tab);
     }
-    m_more->setProperty("role", "tab");
-    m_more->setCheckable(true);
+    setUp(m_more, "externaltools");
     m_more->setPopupMode(QToolButton::InstantPopup);
     m_more->setMenu(m_moreMenu);
-    m_tabs->addWidget(m_more);
-    m_tabs->addStretch();
+    column->addWidget(m_more);
+    column->addStretch();
+    return navigation;
+}
+
+void InstancePanel::createLayout()
+{
+    QWidget* banner = createBanner();
+    QWidget* navigation = createNavigation();
+
+    auto* card = new QFrame;
+    card->setObjectName("pageCard");
+    auto* cardLayout = new QVBoxLayout(card);
+    cardLayout->setContentsMargins(14, 14, 14, 12);
+    cardLayout->addWidget(m_pages);
+
+    auto* right = new QVBoxLayout;
+    right->setSpacing(10);
+    right->addWidget(m_versions->notice());
+    right->addWidget(card, 1);
 
     auto* content = new QWidget;
-    content->setMaximumWidth(c_maxContentWidth);
-    auto* column = new QVBoxLayout(content);
-    column->setContentsMargins(32, 28, 32, 16);
-    column->setSpacing(0);
-    column->addLayout(header);
-    column->addSpacing(24);
-    column->addWidget(m_versions);
-    column->addSpacing(26);
-    column->addLayout(m_tabs);
-    column->addSpacing(14);
-    column->addWidget(m_pages, 1);
+    auto* body = new QHBoxLayout(content);
+    body->setContentsMargins(c_margin, c_margin, c_margin, c_margin);
+    body->setSpacing(c_margin);
+    body->addWidget(navigation);
+    body->addLayout(right, 1);
 
-    auto* centered = new QWidget;
-    auto* row = new QHBoxLayout(centered);
-    row->setContentsMargins(0, 0, 0, 0);
-    row->addStretch(1);
-    row->addWidget(content, 1000);
-    row->addStretch(1);
+    auto* page = new QWidget;
+    auto* rows = new QVBoxLayout(page);
+    rows->setContentsMargins(0, 0, 0, 0);
+    rows->setSpacing(0);
+    rows->addWidget(banner);
+    rows->addWidget(centered(content), 1);
 
     auto* empty = new QWidget;
     auto* emptyLayout = new QVBoxLayout(empty);
     m_emptyText->setAlignment(Qt::AlignCenter);
     m_emptyText->setProperty("role", "hint");
     m_emptyButton->setObjectName("launchButton");
-    m_emptyButton->setFixedHeight(38);
+    m_emptyButton->setFixedHeight(46);
     emptyLayout->addStretch();
     emptyLayout->addWidget(m_emptyText);
     emptyLayout->addSpacing(12);
     emptyLayout->addWidget(m_emptyButton, 0, Qt::AlignCenter);
     emptyLayout->addStretch();
 
-    m_root->addWidget(centered);
+    m_root->addWidget(page);
     m_root->addWidget(empty);
     m_root->setCurrentIndex(1);
 }
@@ -230,7 +305,7 @@ void InstancePanel::retranslate()
         { "servers", tr("Servers") },
         { "resourcepacks", tr("Resource packs") },
         { "shaderpacks", tr("Shaders") },
-        { "settings", tr("Java and memory") },
+        { "settings", tr("Settings") },
         { "version", tr("Version components") },
         { "managed_pack", tr("Modpack") },
         { "texturepacks", tr("Texture packs") },
@@ -378,9 +453,21 @@ void InstancePanel::refreshContainer()
     updateTabs();
 }
 
-int InstancePanel::modCount() const
+int InstancePanel::countOf(const QString& id) const
 {
-    return static_cast<int>(QDir(m_instance->modsRoot()).entryList({ "*.jar", "*.zip", "*.litemod", "*.disabled" }, QDir::Files).size());
+    const auto files = [](const QString& folder, const QStringList& names, QDir::Filters filters) {
+        return static_cast<int>(QDir(folder).entryList(names, filters | QDir::NoDotAndDotDot).size());
+    };
+    if (id == "mods") {
+        return files(m_instance->modsRoot(), { "*.jar", "*.zip", "*.litemod", "*.disabled" }, QDir::Files);
+    }
+    if (id == "worlds") {
+        return files(m_instance->worldDir(), {}, QDir::Dirs);
+    }
+    if (id == "screenshots") {
+        return files(FS::PathCombine(m_instance->gameRoot(), "screenshots"), { "*.png" }, QDir::Files);
+    }
+    return 0;
 }
 
 void InstancePanel::updateTabs()
@@ -391,21 +478,17 @@ void InstancePanel::updateTabs()
         if (!entry.tab) {
             inMenu |= current;
             if (current) {
-                m_more->setText(entry.title);
+                m_more->setText(c_iconGap + entry.title);
             }
             continue;
         }
-        QString title = entry.title;
-        if (entry.id == "mods" && m_instance) {
-            if (const int count = modCount(); count > 0) {
-                title += QStringLiteral(" %1").arg(count);
-            }
-        }
-        entry.tab->setText(title);
+        const int count = m_instance ? countOf(entry.id) : 0;
+        entry.tab->setText(c_iconGap + entry.title);
+        entry.count->setText(count > 0 ? QString::number(count) : QString());
         entry.tab->setChecked(current);
     }
     if (!inMenu) {
-        m_more->setText(tr("More"));
+        m_more->setText(c_iconGap + tr("More"));
     }
     m_more->setChecked(inMenu);
 }
@@ -448,11 +531,19 @@ void InstancePanel::refresh()
     m_name->setText(m_instance->name());
     m_name->setToolTip(m_instance->name());
 
-    if (m_instance->lastLaunch() > 0) {
-        const auto date = QDateTime::fromMSecsSinceEpoch(m_instance->lastLaunch()).date();
-        const QString duration =
-            Time::prettifyDuration(m_instance->totalTimePlayed(), APPLICATION->settings()->get("ShowGameTimeWithoutDays").toBool());
-        m_played->setText(tr("Played on %1, %2 in total").arg(QLocale().toString(date, QLocale::ShortFormat), duration));
+    if (m_instance->isRunning()) {
+        m_played->setText(tr("The game is running"));
+    } else if (m_instance->lastLaunch() > 0) {
+        m_played->setText(
+            tr("Played on %1")
+                .arg(QLocale().toString(QDateTime::fromMSecsSinceEpoch(m_instance->lastLaunch()).date(), QLocale::ShortFormat)));
+        // seconds of a failed launch say nothing
+        if (m_instance->totalTimePlayed() >= 60) {
+            m_played->setText(m_played->text() + " · " +
+                              tr("%1 in total")
+                                  .arg(Time::prettifyDuration(m_instance->totalTimePlayed(),
+                                                              APPLICATION->settings()->get("ShowGameTimeWithoutDays").toBool())));
+        }
     } else {
         m_played->setText(tr("Not launched yet"));
     }

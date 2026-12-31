@@ -57,3 +57,9 @@ void SkinFrame::updateMargins()
     const auto& skin = APPLICATION->themeManager()->skin();
     layout()->setContentsMargins(skin.picture("frame").inset + QMargins(0, skin.picture("top").pixmap.height(), 0, 0));
 }
+
+void SkinBackground::paintEvent(QPaintEvent* event)
+{
+    QFrame::paintEvent(event);
+    SkinFrame::paintBackground(this, m_picture);
+}

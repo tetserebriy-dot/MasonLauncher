@@ -6,6 +6,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSignalBlocker>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
@@ -21,6 +22,7 @@
 #include "ui/dialogs/skins/SkinManageDialog.h"
 
 namespace {
+constexpr int c_startupColumn = 2;
 const QString c_startup = QStringLiteral("StartupAccount");
 
 /// Same format as in the settings of an instance
@@ -45,18 +47,31 @@ AccountsDialog::AccountsDialog(QWidget* parent)
     setWindowTitle(tr("Profiles"));
     resize(380, 320);
 
-    m_list->setColumnCount(2);
+    m_list->setColumnCount(3);
     m_list->setHeaderHidden(true);
     m_list->setRootIsDecorated(false);
     m_list->setIconSize({ 24, 24 });
     m_list->setTextElideMode(Qt::ElideRight);
     m_list->header()->setStretchLastSection(false);
     m_list->header()->setSectionResizeMode(0, QHeaderView::Stretch);
+    m_list->header()->setMinimumSectionSize(24);
     m_list->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_list->header()->setSectionResizeMode(c_startupColumn, QHeaderView::ResizeToContents);
     m_list->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(m_list, &QWidget::customContextMenuRequested, this, &AccountsDialog::showMenu);
-    connect(m_list, &QTreeWidget::itemClicked, this,
-            [this](QTreeWidgetItem* item) { m_accounts->setDefaultAccount(m_accounts->at(m_list->indexOfTopLevelItem(item))); });
+    connect(m_list, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem* item, int column) {
+        if (column != c_startupColumn) {
+            m_accounts->setDefaultAccount(m_accounts->at(m_list->indexOfTopLevelItem(item)));
+        }
+    });
+    connect(m_list, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem* item, int column) {
+        if (column == c_startupColumn) {
+            const auto account = m_accounts->at(m_list->indexOfTopLevelItem(item));
+            APPLICATION->settings()->set(c_startup, item->checkState(column) == Qt::Checked ? identifier(account) : QString());
+            // only one profile can be marked, the list is still in use here
+            QMetaObject::invokeMethod(this, &AccountsDialog::fill, Qt::QueuedConnection);
+        }
+    });
 
     m_empty->setText(tr("There are no profiles yet"));
     m_empty->setAlignment(Qt::AlignCenter);
@@ -73,13 +88,9 @@ AccountsDialog::AccountsDialog(QWidget* parent)
     create->setAutoDefault(false);
     create->setMenu(kinds);
 
-    auto* hint = new QLabel(tr("Right click for more"), this);
-    hint->setProperty("role", "hint");
-
     auto* bottom = new QHBoxLayout;
     bottom->addWidget(create);
     bottom->addStretch();
-    bottom->addWidget(hint);
 
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(12, 12, 12, 12);
@@ -108,6 +119,7 @@ void AccountsDialog::applyStartupAccount()
 
 void AccountsDialog::fill()
 {
+    const QSignalBlocker blocker(m_list);
     m_list->clear();
     for (int i = 0; i < m_accounts->count(); i++) {
         const auto account = m_accounts->at(i);
@@ -116,12 +128,9 @@ void AccountsDialog::fill()
         item->setIcon(0, face.isNull() ? QIcon::fromTheme("noaccount") : QIcon(face));
         item->setText(0, account->profileName());
 
-        QStringList details;
-        if (isStartup(account)) {
-            details << tr("on start");
-        }
-        details << m_accounts->data(m_accounts->index(i, AccountList::TypeColumn), Qt::DisplayRole).toString();
-        item->setText(1, details.join(" · "));
+        item->setText(1, m_accounts->data(m_accounts->index(i, AccountList::TypeColumn), Qt::DisplayRole).toString());
+        item->setCheckState(c_startupColumn, isStartup(account) ? Qt::Checked : Qt::Unchecked);
+        item->setToolTip(c_startupColumn, tr("Use when the launcher starts"));
         item->setForeground(1, palette().placeholderText());
         if (account == m_accounts->defaultAccount()) {
             m_list->setCurrentItem(item);

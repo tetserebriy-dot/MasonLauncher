@@ -3,8 +3,9 @@
 
 #include <QAbstractItemView>
 #include <QComboBox>
-#include <QGridLayout>
 #include <QLabel>
+#include <QStylePainter>
+#include <QVBoxLayout>
 #include <QWheelEvent>
 #include <algorithm>
 
@@ -31,14 +32,39 @@ class CalmComboBox : public QComboBox {
    public:
     using QComboBox::QComboBox;
 
+    /// Text of the closed list, if the selected item is too long for it
+    void setShortText(const QString& text)
+    {
+        m_shortText = text;
+        update();
+    }
+
    protected:
     void wheelEvent(QWheelEvent* event) override { event->ignore(); }
+    void paintEvent(QPaintEvent* /*event*/) override
+    {
+        QStylePainter painter(this);
+        QStyleOptionComboBox option;
+        initStyleOption(&option);
+        if (!m_shortText.isEmpty()) {
+            option.currentText = m_shortText;
+        }
+        const auto area = style()->subControlRect(QStyle::CC_ComboBox, &option, QStyle::SC_ComboBoxEditField, this);
+        option.currentText = option.fontMetrics.elidedText(option.currentText, Qt::ElideRight, area.width() - 4);
+        painter.drawComplexControl(QStyle::CC_ComboBox, option);
+        painter.drawControl(QStyle::CE_ComboBoxLabel, option);
+    }
+
+   private:
+    QString m_shortText;
 };
 
-QComboBox* createCombo(int width, QWidget* parent)
+CalmComboBox* createCombo(QWidget* parent)
 {
     auto* combo = new CalmComboBox(parent);
-    combo->setFixedWidth(width);
+    // versions can be long, they must not widen the column
+    combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    combo->setMinimumContentsLength(8);
     combo->setMaxVisibleItems(16);
     return combo;
 }
@@ -48,8 +74,8 @@ VersionBar::VersionBar(QWidget* parent)
     : QWidget(parent)
     , m_versionLabel(new QLabel(this))
     , m_loaderLabel(new QLabel(this))
-    , m_version(createCombo(230, this))
-    , m_loader(createCombo(170, this))
+    , m_version(createCombo(this))
+    , m_loader(createCombo(this))
     , m_notice(new QLabel(this))
 {
     m_versionLabel->setProperty("role", "hint");
@@ -57,20 +83,19 @@ VersionBar::VersionBar(QWidget* parent)
     m_versionLabel->setBuddy(m_version);
     m_loaderLabel->setBuddy(m_loader);
     m_version->view()->setMinimumWidth(290);
+    m_loader->view()->setMinimumWidth(200);
     m_notice->setProperty("role", "notice");
     m_notice->setWordWrap(true);
     m_notice->hide();
 
-    auto* layout = new QGridLayout(this);
+    auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
-    layout->setHorizontalSpacing(20);
-    layout->setVerticalSpacing(6);
-    layout->addWidget(m_versionLabel, 0, 0);
-    layout->addWidget(m_loaderLabel, 0, 1);
-    layout->addWidget(m_version, 1, 0);
-    layout->addWidget(m_loader, 1, 1);
-    layout->addWidget(m_notice, 2, 0, 1, 3);
-    layout->setColumnStretch(2, 1);
+    layout->setSpacing(5);
+    layout->addWidget(m_versionLabel);
+    layout->addWidget(m_version);
+    layout->addSpacing(8);
+    layout->addWidget(m_loaderLabel);
+    layout->addWidget(m_loader);
 
     connect(m_version, &QComboBox::activated, this, &VersionBar::versionPicked);
     connect(m_loader, &QComboBox::activated, this, &VersionBar::loaderPicked);
@@ -198,6 +223,15 @@ void VersionBar::fillVersions()
         current = state.latestType == "release" ? c_latestRelease : c_latestAny;
     }
     m_version->setCurrentIndex(m_version->findData(current));
+    static_cast<CalmComboBox*>(m_version)->setShortText(state.latest ? tr("%1 (auto)").arg(state.minecraft) : QString());
+
+    QString hint = m_version->currentText();
+    if (state.latest && !state.loaderUid.isEmpty()) {
+        hint += "\n" +
+                tr("The game updates itself on launch as soon as %1 supports the new version. If there are mods, you will be asked first.")
+                    .arg(Mason::loaderName(state.loaderUid));
+    }
+    m_version->setToolTip(hint);
 }
 
 void VersionBar::fillLoaders()
@@ -218,14 +252,10 @@ void VersionBar::fillLoaders()
 
 void VersionBar::updateNotice()
 {
-    const State state = currentState();
     QString text;
     if (m_previous) {
         text = tr("Installed mods may not work with this version.") +
                QStringLiteral(" &nbsp;<a href=\"revert\">%1</a> &nbsp; <a href=\"hide\">%2</a>").arg(tr("Undo"), tr("Hide"));
-    } else if (state.latest && !state.loaderUid.isEmpty()) {
-        text = tr("The game updates itself on launch as soon as %1 supports the new version. If there are mods, you will be asked first.")
-                   .arg(Mason::loaderName(state.loaderUid));
     }
     m_notice->setText(text);
     m_notice->setVisible(!text.isEmpty());

@@ -99,12 +99,24 @@
         <translation>Играть</translation>
     </message>
     <message>
-        <source>Played on %1, %2 in total</source>
-        <translation>Последний запуск %1, всего %2</translation>
-    </message>
-    <message>
         <source>Not launched yet</source>
         <translation>Ещё не запускалась</translation>
+    </message>
+    <message>
+        <source>The game is running</source>
+        <translation>Игра запущена</translation>
+    </message>
+    <message>
+        <source>Played on %1</source>
+        <translation>Последний запуск %1</translation>
+    </message>
+    <message>
+        <source>%1 in total</source>
+        <translation>всего %1</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Настройки</translation>
     </message>
 </context>
 <context>
@@ -186,6 +198,10 @@
     <message>
         <source>There is no %1 for Minecraft %2. Nothing was changed.</source>
         <translation>Для Minecraft %2 нет %1. Ничего не изменено.</translation>
+    </message>
+    <message>
+        <source>%1 (auto)</source>
+        <translation>%1 (авто)</translation>
     </message>
 </context>
 <context>
@@ -323,6 +339,14 @@
     <message>
         <source>font: "size" must be from 8 to 24</source>
         <translation>font: size должен быть от 8 до 24</translation>
+    </message>
+    <message>
+        <source>%1: resources/%2 is not found</source>
+        <translation>%1: файл resources/%2 не найден</translation>
+    </message>
+    <message>
+        <source>%1: "size" must be from 8 to 24</source>
+        <translation>%1: size должен быть от 8 до 24</translation>
     </message>
 </context>
 <context>
@@ -475,6 +499,13 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
     <message>
         <source>When a world is about to be opened in another version of the game, it is archived first</source>
         <translation>Если мир открывают в другой версии игры, сначала сохраняется его архив</translation>
+    </message>
+</context>
+<context>
+    <name>ProgressDialog</name>
+    <message>
+        <source>Details</source>
+        <translation>Подробнее</translation>
     </message>
 </context>
 </TS>

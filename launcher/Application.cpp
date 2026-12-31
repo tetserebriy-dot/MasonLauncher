@@ -709,6 +709,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("ThemeSounds", true);
         m_settings->registerSetting("BackupWorlds", true);
         m_settings->registerSetting("StartupAccount", "");
+        m_settings->registerSetting("ShowProgressDetails", false);
 
         // Remembered state
         m_settings->registerSetting("LastUsedGroupForNewInstance", QString());

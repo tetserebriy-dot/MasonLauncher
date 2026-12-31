@@ -99,12 +99,24 @@
         <translation>Грати</translation>
     </message>
     <message>
-        <source>Played on %1, %2 in total</source>
-        <translation>Останній запуск %1, усього %2</translation>
-    </message>
-    <message>
         <source>Not launched yet</source>
         <translation>Ще не запускалась</translation>
+    </message>
+    <message>
+        <source>The game is running</source>
+        <translation>Гру запущено</translation>
+    </message>
+    <message>
+        <source>Played on %1</source>
+        <translation>Останній запуск %1</translation>
+    </message>
+    <message>
+        <source>%1 in total</source>
+        <translation>усього %1</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Налаштування</translation>
     </message>
 </context>
 <context>
@@ -186,6 +198,10 @@
     <message>
         <source>There is no %1 for Minecraft %2. Nothing was changed.</source>
         <translation>Для Minecraft %2 немає %1. Нічого не змінено.</translation>
+    </message>
+    <message>
+        <source>%1 (auto)</source>
+        <translation>%1 (авто)</translation>
     </message>
 </context>
 <context>
@@ -323,6 +339,14 @@
     <message>
         <source>font: "size" must be from 8 to 24</source>
         <translation>font: size має бути від 8 до 24</translation>
+    </message>
+    <message>
+        <source>%1: resources/%2 is not found</source>
+        <translation>%1: файл resources/%2 не знайдено</translation>
+    </message>
+    <message>
+        <source>%1: "size" must be from 8 to 24</source>
+        <translation>%1: size має бути від 8 до 24</translation>
     </message>
 </context>
 <context>
@@ -475,6 +499,13 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
     <message>
         <source>When a world is about to be opened in another version of the game, it is archived first</source>
         <translation>Якщо світ відкривають в іншій версії гри, спершу зберігається його архів</translation>
+    </message>
+</context>
+<context>
+    <name>ProgressDialog</name>
+    <message>
+        <source>Details</source>
+        <translation>Докладніше</translation>
     </message>
 </context>
 </TS>

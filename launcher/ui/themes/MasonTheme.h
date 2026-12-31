@@ -27,12 +27,15 @@ class MasonTheme : public FusionTheme {
     QColor fadeColor() override { return m_skin.color("window"); }
     QStringList searchPaths() override;
     ThemeSkin skin() override { return m_skin; }
+    void setPlayFontFamily(const QString& family) override { m_playFontFamily = family; }
 
    private:
     QString m_id = "mason";
     QString m_name = "Mason";
     QString m_tooltip;
     QString m_folder;
+    QStringList m_resources;
+    QString m_playFontFamily;
     QString m_extraStyle;
     ThemeSkin m_skin;
 };

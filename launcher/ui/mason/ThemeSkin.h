@@ -32,8 +32,9 @@ class ThemeSkin {
    public:
     ThemeSkin();
 
-    /// Read "colors", "images" and "sounds" of theme.json. Mistakes are collected in problems().
-    static ThemeSkin fromJson(const QJsonObject& root, const QString& themeFolder);
+    /// Read "colors", "images", "sounds" and fonts of theme.json. Files are looked up in all the folders.
+    /// Mistakes are collected in problems().
+    static ThemeSkin fromJson(const QJsonObject& root, const QStringList& resources);
 
     QColor color(const QString& name) const { return m_colors.value(name); }
     /// Null picture if the theme does not have it
@@ -50,21 +51,24 @@ class ThemeSkin {
     /// Rounding of the selected instance
     int cardRadius() const { return m_cardRadius; }
     const Font& font() const { return m_font; }
+    /// Font of the Play button
+    const Font& playFont() const { return m_playFont; }
     const QStringList& problems() const { return m_problems; }
 
     /// Replace @name with colors and add rules for pictures of buttons
-    QString styleSheet(QString qss) const;
+    QString styleSheet(QString qss, const QString& playFontFamily = {}) const;
 
    private:
     void readColors(const QJsonObject& colors);
-    void readPictures(const QJsonObject& pictures, const QString& folder);
-    void readFont(const QJsonObject& font, const QString& folder);
-    void readSounds(const QJsonObject& sounds, const QString& folder);
+    void readPictures(const QJsonObject& pictures, const QStringList& folders);
+    Font readFont(const QJsonObject& root, const QString& key, const QStringList& folders);
+    void readSounds(const QJsonObject& sounds, const QStringList& folders);
 
     QHash<QString, QColor> m_colors;
     QHash<QString, SkinPicture> m_pictures;
     QHash<QString, QString> m_sounds;
     Font m_font;
+    Font m_playFont;
     int m_cardRadius = 8;
     QStringList m_problems;
 };

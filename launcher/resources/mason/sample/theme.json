@@ -7,6 +7,8 @@
     "colors": {
         "window": "#201816",
         "sidebar": "#261d1b",
+        "banner": "#38261f",
+        "card": "#261d1b",
         "text": "#f0e6df",
         "textMuted": "#b3a198",
         "textDisabled": "#7d6e67",

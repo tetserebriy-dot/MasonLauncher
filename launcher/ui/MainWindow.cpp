@@ -141,16 +141,6 @@
 
 #include "MMCTime.h"
 
-namespace {
-QString profileInUseFilter(const QString& profile, bool used)
-{
-    if (used) {
-        return QObject::tr("%1 (in use)").arg(profile);
-    } else {
-        return profile;
-    }
-}
-}  // namespace
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
@@ -462,7 +452,7 @@ void MainWindow::retranslateUi()
 
     MinecraftAccountPtr defaultAccount = APPLICATION->accounts()->defaultAccount();
     if (defaultAccount) {
-        auto profileLabel = profileInUseFilter(defaultAccount->displayName(), defaultAccount->isInUse());
+        auto profileLabel = defaultAccount->profileName();
         ui->actionAccountsButton->setText(profileLabel);
     }
 
@@ -674,7 +664,7 @@ void MainWindow::repopulateAccountsMenu()
     if (defaultAccount) {
         // this can be called before accountMenuButton exists
         if (ui->actionAccountsButton) {
-            auto profileLabel = profileInUseFilter(defaultAccount->displayName(), defaultAccount->isInUse());
+            auto profileLabel = defaultAccount->profileName();
             ui->actionAccountsButton->setText(profileLabel);
         }
     }
@@ -685,7 +675,7 @@ void MainWindow::repopulateAccountsMenu()
         // TODO: Nicer way to iterate?
         for (int i = 0; i < accounts->count(); i++) {
             MinecraftAccountPtr account = accounts->at(i);
-            auto profileLabel = profileInUseFilter(account->displayName(), account->isInUse());
+            auto profileLabel = account->displayName();
             QAction* action = new QAction(profileLabel, this);
             action->setData(i);
             action->setCheckable(true);
@@ -757,7 +747,7 @@ void MainWindow::defaultAccountChanged()
 
     // FIXME: this needs adjustment for MSA
     if (account && account->profileName() != "") {
-        auto profileLabel = profileInUseFilter(account->displayName(), account->isInUse());
+        auto profileLabel = account->profileName();
         ui->actionAccountsButton->setText(profileLabel);
         auto face = account->getFace();
         if (face.isNull()) {

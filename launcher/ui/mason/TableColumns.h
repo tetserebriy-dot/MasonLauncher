@@ -26,6 +26,9 @@ class TableColumns : public QObject {
     void apply();
     void save();
     void reset();
+    /// In a narrow window the main column keeps a readable width and the rest is scrolled
+    void fitStretched();
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
     QTreeView* m_table;
     QString m_setting;

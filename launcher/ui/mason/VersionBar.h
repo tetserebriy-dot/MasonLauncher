@@ -23,6 +23,8 @@ class VersionBar : public QWidget {
     /// Re-read the state of the instance: versions, loader, whether the game is running.
     void refresh();
     void retranslate();
+    /// Warning about mods with "Undo". It needs more width than the selectors, so the owner places it.
+    QLabel* notice() const { return m_notice; }
 
    signals:
     /// The version or the loader was changed from here.

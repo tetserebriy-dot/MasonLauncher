@@ -25,14 +25,17 @@ const QHash<QString, QColor>& defaultColors()
         { "accentText", "#12200a" },   { "control", "#292d30" },        { "controlHover", "#343a3f" }, { "field", "#232629" },
         { "border", "#3a4045" },       { "focus", "#5f7f45" },          { "hover", "#212427" },        { "selected", "#30353a" },
         { "scrollBar", "#3d4449" },    { "scrollBarHover", "#596167" }, { "stop", "#ef9a86" },         { "stopHover", "#f5ab99" },
-        { "stopText", "#2a0f08" },     { "notice", "#e3c878" },         { "error", "#ffa08c" },        { "link", "#a5dc72" },
+        { "stopText", "#2a0f08" },     { "banner", "#262b2f" },         { "card", "#1f2224" },         { "controlLight", "#3d454a" },
+        { "controlDark", "#17191b" },  { "accentLight", "#b4e588" },    { "accentDark", "#55852f" },   { "stopLight", "#f8bfb0" },
+        { "stopDark", "#8f4836" },     { "disabled", "#24282b" },       { "disabledText", "#6b7479" }, { "notice", "#e3c878" },
+        { "error", "#ffa08c" },        { "link", "#a5dc72" },
     };
     return colors;
 }
 
 const QStringList& pictureNames()
 {
-    static const QStringList names{ "top", "frame", "badge", "sidebar", "panel", "play", "playHover", "playPressed", "stop" };
+    static const QStringList names{ "top", "frame", "badge", "sidebar", "panel", "banner", "play", "playHover", "playPressed", "stop" };
     return names;
 }
 
@@ -63,6 +66,16 @@ std::optional<QMargins> readMargins(const QJsonValue& value)
         }
     }
     return QMargins(sides[0], sides[1], sides[2], sides[3]);
+}
+
+QString findFile(const QStringList& folders, const QString& name)
+{
+    for (const auto& folder : folders) {
+        if (QFileInfo(folder + "/" + name).isFile()) {
+            return folder + "/" + name;
+        }
+    }
+    return folders.value(0) + "/" + name;
 }
 
 QMargins scaled(const QMargins& margins, qreal scale)
@@ -126,14 +139,14 @@ void SkinPicture::paint(QPainter& painter, const QRect& target, bool withMiddle)
 
 ThemeSkin::ThemeSkin() : m_colors(defaultColors()) {}
 
-ThemeSkin ThemeSkin::fromJson(const QJsonObject& root, const QString& themeFolder)
+ThemeSkin ThemeSkin::fromJson(const QJsonObject& root, const QStringList& resources)
 {
     ThemeSkin skin;
-    const QString resources = themeFolder + "/resources";
     skin.readColors(root["colors"].toObject());
     skin.readPictures(root["images"].toObject(), resources);
     skin.m_cardRadius = qBound(0, root["cardRadius"].toInt(8), 24);
-    skin.readFont(root["font"].toObject(), resources);
+    skin.m_font = skin.readFont(root, "font", resources);
+    skin.m_playFont = skin.readFont(root, "playFont", resources);
     skin.readSounds(root["sounds"].toObject(), resources);
     return skin;
 }
@@ -150,9 +163,16 @@ void ThemeSkin::readColors(const QJsonObject& colors)
             m_colors[it.key()] = color;
         }
     }
+    // themes made before these colors have appeared
+    if (!colors.isEmpty() && !colors.contains("banner")) {
+        m_colors["banner"] = m_colors["sidebar"];
+    }
+    if (!colors.isEmpty() && !colors.contains("card")) {
+        m_colors["card"] = m_colors["window"];
+    }
 }
 
-void ThemeSkin::readPictures(const QJsonObject& pictures, const QString& folder)
+void ThemeSkin::readPictures(const QJsonObject& pictures, const QStringList& folders)
 {
     for (auto it = pictures.begin(); it != pictures.end(); ++it) {
         const QString& name = it.key();
@@ -170,7 +190,7 @@ void ThemeSkin::readPictures(const QJsonObject& pictures, const QString& folder)
             m_problems << text(QT_TRANSLATE_NOOP("ThemeSkin", "%1: wrong file name \"%2\"")).arg(name, picture.file);
             continue;
         }
-        QImageReader reader(folder + "/" + picture.file);
+        QImageReader reader(findFile(folders, picture.file));
         const QSize size = reader.size();
         if (size.width() > c_maxPictureSide || size.height() > c_maxPictureSide) {
             m_problems << text(QT_TRANSLATE_NOOP("ThemeSkin", "%1: the picture is too big, %2 pixels is the limit"))
@@ -238,26 +258,29 @@ void ThemeSkin::readPictures(const QJsonObject& pictures, const QString& folder)
     }
 }
 
-void ThemeSkin::readFont(const QJsonObject& font, const QString& folder)
+ThemeSkin::Font ThemeSkin::readFont(const QJsonObject& root, const QString& key, const QStringList& folders)
 {
+    const auto font = root[key].toObject();
     if (font.isEmpty()) {
-        return;
+        return {};
     }
-    const QString path = folder + "/" + font["file"].toString();
+    const QString path = findFile(folders, font["file"].toString());
     const int size = font["size"].toInt();
     if (!QFileInfo(path).isFile()) {
-        m_problems << text(QT_TRANSLATE_NOOP("ThemeSkin", "font: resources/%1 is not found")).arg(font["file"].toString());
-    } else if (size < 8 || size > 24) {
-        m_problems << text(QT_TRANSLATE_NOOP("ThemeSkin", "font: \"size\" must be from 8 to 24"));
-    } else {
-        m_font = { path, size, font["smooth"].toBool(false) };
+        m_problems << text(QT_TRANSLATE_NOOP("ThemeSkin", "%1: resources/%2 is not found")).arg(key, font["file"].toString());
+        return {};
     }
+    if (size < 8 || size > 24) {
+        m_problems << text(QT_TRANSLATE_NOOP("ThemeSkin", "%1: \"size\" must be from 8 to 24")).arg(key);
+        return {};
+    }
+    return { path, size, font["smooth"].toBool(false) };
 }
 
-void ThemeSkin::readSounds(const QJsonObject& sounds, const QString& folder)
+void ThemeSkin::readSounds(const QJsonObject& sounds, const QStringList& folders)
 {
     for (auto it = sounds.begin(); it != sounds.end(); ++it) {
-        const QFileInfo file(folder + "/" + it.value().toString());
+        const QFileInfo file(findFile(folders, it.value().toString()));
         if (it.key() != "open" && it.key() != "play") {
             m_problems << text(QT_TRANSLATE_NOOP("ThemeSkin", "Unknown sound: %1")).arg(it.key());
         } else if (!file.isFile() || file.suffix().toLower() != "wav") {
@@ -269,7 +292,7 @@ void ThemeSkin::readSounds(const QJsonObject& sounds, const QString& folder)
     }
 }
 
-QString ThemeSkin::styleSheet(QString qss) const
+QString ThemeSkin::styleSheet(QString qss, const QString& playFontFamily) const
 {
     static const QRegularExpression s_name("@([a-zA-Z]+)");
     QString result;
@@ -283,6 +306,11 @@ QString ThemeSkin::styleSheet(QString qss) const
     }
     result += QStringView(qss).mid(last);
 
+    if (!playFontFamily.isEmpty()) {
+        result += QString("#launchButton { font-family: \"%1\"; font-size: %2px; font-weight: normal; }\n")
+                      .arg(playFontFamily)
+                      .arg(m_playFont.size);
+    }
     if (m_pictures.contains("play")) {
         result += buttonRule("#launchButton", m_pictures["play"]);
         result += "#launchButton::menu-button { border: none; background: transparent; }\n";

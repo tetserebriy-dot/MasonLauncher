@@ -52,6 +52,8 @@ namespace Ui {
 class ProgressDialog;
 }
 
+class QToolButton;
+
 class ProgressDialog : public QDialog {
     Q_OBJECT
 
@@ -98,6 +100,10 @@ class ProgressDialog : public QDialog {
 
     QList<QMetaObject::Connection> m_taskConnections;
 
+    /// Bars of separate downloads are shown only on request, the choice is remembered
+    void updateDetails();
+
+    QToolButton* m_detailsButton;
     bool m_is_multi_step = false;
     QHash<QUuid, SubTaskProgressBar*> taskProgress;
 };
