@@ -77,6 +77,9 @@ class InstancePanel : public QWidget, public BasePageContainer {
     void addEntry(const QString& id, std::function<BasePage*()> create, std::function<bool()> visible = {});
     Entry* find(const QString& id);
     void clearPages();
+    /// The page is also opened for the next instances
+    void openPage(const QString& id);
+    void selectDefaultPage();
     void updateTabs();
     void fillMoreMenu();
     void updateLaunchButton();
@@ -89,6 +92,8 @@ class InstancePanel : public QWidget, public BasePageContainer {
     QPointer<MinecraftInstance> m_instance;
     QList<Entry> m_entries;
     QString m_current;
+    /// Chosen by the user, an instance may not have it
+    QString m_wanted = QStringLiteral("mods");
 
     QStackedLayout* m_root;
     QToolButton* m_icon;

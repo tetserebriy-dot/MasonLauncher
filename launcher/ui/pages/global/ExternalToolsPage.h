@@ -37,6 +37,7 @@
 
 #include <QWidget>
 
+#include "ui/mason/SettingsFilter.h"
 #include "ui/pages/BasePage.h"
 
 class QTreeWidgetItem;
@@ -62,6 +63,7 @@ class ExternalToolsPage : public QWidget, public BasePage {
         return icon;
     }
     QString id() const override { return "external-tools"; }
+    bool shouldDisplay() const override { return Mason::showsAdvancedSettings(); }
     QString helpPage() const override { return "Tools"; }
     bool apply() override;
     void retranslate() override;

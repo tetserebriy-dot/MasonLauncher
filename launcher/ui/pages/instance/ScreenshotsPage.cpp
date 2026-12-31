@@ -56,6 +56,7 @@
 #include <utility>
 
 #include <Application.h>
+#include "ui/themes/ThemeManager.h"
 #include "settings/SettingsObject.h"
 
 #include "ui/dialogs/CustomMessageBox.h"
@@ -338,6 +339,7 @@ void ScreenshotsPage::showContextMenu(const QPoint& pos)
 
     if (ui->listView->selectionModel()->selectedIndexes().size() > 1) {
         menu->removeAction(ui->actionCopy_Image);
+        menu->removeAction(ui->actionSet_As_Background);
     }
 
     menu->exec(ui->listView->mapToGlobal(pos));
@@ -382,6 +384,7 @@ void ScreenshotsPage::onCurrentSelectionChanged(const QItemSelection& /*selected
 
     ui->actionUpload->setEnabled(allReadable);
     ui->actionCopy_Image->setEnabled(allReadable && selected.size() == 1);
+    ui->actionSet_As_Background->setEnabled(allReadable && selected.size() == 1);
     ui->actionCopy_File_s->setEnabled(allReadable);
     ui->actionDelete->setEnabled(allWritable);
     ui->actionRename->setEnabled(allWritable);
@@ -506,6 +509,23 @@ void ScreenshotsPage::on_actionCopy_Image_triggered() const
     const QImage image(info.absoluteFilePath());
     Q_ASSERT(!image.isNull());
     QApplication::clipboard()->setImage(image, QClipboard::Clipboard);
+}
+
+void ScreenshotsPage::on_actionSet_As_Background_triggered()
+{
+    const auto selection = ui->listView->selectionModel()->selectedIndexes();
+    if (selection.isEmpty()) {
+        return;
+    }
+    // a copy, because the screenshot can be deleted together with the instance
+    const QString file = QDir(APPLICATION->dataRoot()).absoluteFilePath("background.png");
+    const QImage image(m_model->fileInfo(selection.first()).absoluteFilePath());
+    if (image.isNull() || !image.save(file)) {
+        CustomMessageBox::selectable(this, tr("Error"), tr("The background picture could not be saved"), QMessageBox::Warning)->show();
+        return;
+    }
+    APPLICATION->settings()->set("BackgroundImage", file);
+    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
 }
 
 void ScreenshotsPage::on_actionCopy_File_s_triggered() const

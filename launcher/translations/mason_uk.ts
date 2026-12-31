@@ -133,6 +133,10 @@
         <source>Settings and help</source>
         <translation>Налаштування та довідка</translation>
     </message>
+    <message>
+        <source>Settings</source>
+        <translation>Налаштування</translation>
+    </message>
 </context>
 <context>
     <name>PageToolBar</name>
@@ -549,6 +553,31 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
     <message>
         <source>&amp;Source:</source>
         <translation>&amp;Джерело:</translation>
+    </message>
+</context>
+<context>
+    <name>PageDialog</name>
+    <message>
+        <source>Show advanced settings</source>
+        <translation>Розширені налаштування</translation>
+    </message>
+</context>
+<context>
+    <name>CustomPage</name>
+    <message>
+        <source>Minecraft version</source>
+        <translation>Версія Minecraft</translation>
+    </message>
+</context>
+<context>
+    <name>ScreenshotsPage</name>
+    <message>
+        <source>Set as Launcher Background</source>
+        <translation>Поставити на тло лаунчера</translation>
+    </message>
+    <message>
+        <source>The background picture could not be saved</source>
+        <translation>Не вдалося зберегти картинку тла</translation>
     </message>
 </context>
 </TS>

@@ -81,7 +81,6 @@
 #include "ui/setupwizard/LoginWizardPage.h"
 #include "ui/setupwizard/PasteWizardPage.h"
 #include "ui/setupwizard/SetupWizard.h"
-#include "ui/setupwizard/ThemeWizardPage.h"
 
 #include "ui/dialogs/CustomMessageBox.h"
 
@@ -708,6 +707,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("BackgroundCat", QString("typescript"));
         m_settings->registerSetting("Snow", false);
         m_settings->registerSetting("ThemeSounds", true);
+        m_settings->registerSetting("ShowAdvancedSettings", false);
         m_settings->registerSetting("BackupWorlds", true);
 #ifdef Q_OS_WIN
         m_settings->registerSetting("ThemedWindowFrame", true);
@@ -1337,6 +1337,14 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
 bool Application::createSetupWizard()
 {
+    // a theme can be removed by an update or by the user
+    if (!m_themeManager->isValidApplicationTheme(settings()->get("ApplicationTheme").toString())) {
+        settings()->reset("ApplicationTheme");
+    }
+    if (!m_themeManager->isValidIconTheme(settings()->get("IconTheme").toString())) {
+        settings()->reset("IconTheme");
+    }
+
     bool javaRequired = [this]() {
         if (BuildConfig.JAVA_DOWNLOADER_ENABLED && settings()->get("AutomaticJavaDownload").toBool()) {
             return false;
@@ -1359,27 +1367,11 @@ bool Application::createSetupWizard()
                    !settings()->get("AutomaticJavaSwitch").toBool() && !settings()->get("UserAskedAboutAutomaticJavaDownload").toBool();
     bool languageRequired = settings()->get("Language").toString().isEmpty();
     bool pasteInterventionRequired = settings()->get("PastebinURL") != "";
-    bool validWidgets = m_themeManager->isValidApplicationTheme(settings()->get("ApplicationTheme").toString());
-    bool validIcons = m_themeManager->isValidIconTheme(settings()->get("IconTheme").toString());
     bool login = !m_accounts->anyAccountIsValid() && (capabilities().testAnyFlags(Application::SupportsMSA));
     bool fetchFlameAPIKey = settings()->get("FlameKeyShouldBeFetchedOnStartup").toBool();
-    bool themeInterventionRequired = !validWidgets || !validIcons;
     bool wizardRequired =
-        javaRequired || languageRequired || pasteInterventionRequired || themeInterventionRequired || askjava || login || fetchFlameAPIKey;
+        javaRequired || languageRequired || pasteInterventionRequired || askjava || login || fetchFlameAPIKey;
     if (wizardRequired) {
-        // set default theme after going into theme wizard
-        if (!validIcons)
-            settings()->set("IconTheme", QString("fluent_dark"));
-        if (!validWidgets) {
-#if defined(Q_OS_LINUX)
-            const QString style = "system";
-#else
-            const QString style = QStringLiteral("mason");
-#endif
-
-            settings()->set("ApplicationTheme", style);
-        }
-
         m_themeManager->applyCurrentlySelectedTheme(true);
 
         SetupWizard setupWizard;
@@ -1395,10 +1387,6 @@ bool Application::createSetupWizard()
 
         if (pasteInterventionRequired) {
             setupWizard.addPage(new PasteWizardPage(&setupWizard));
-        }
-
-        if (themeInterventionRequired) {
-            setupWizard.addPage(new ThemeWizardPage(&setupWizard));
         }
 
         if (login) {

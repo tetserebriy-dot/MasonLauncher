@@ -6,7 +6,7 @@ class QWidget;
 namespace Mason {
 
 /// Replaces the long side toolbar of an instance page with a row above the list:
-/// the main actions are visible, everything else is in the "Actions" menu.
+/// the main actions are visible, the rest is only in the context menu of the page.
 /// Pages without such a toolbar are left as they are.
 void compactPageToolBar(QWidget* page);
 

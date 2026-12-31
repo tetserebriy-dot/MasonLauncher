@@ -18,8 +18,10 @@
 
 #include "Application.h"
 #include "FileSystem.h"
+#include "GameVersion.h"
 #include "MMCTime.h"
 #include "PageToolBar.h"
+#include "SettingsFilter.h"
 #include "SkinFrame.h"
 #include "VersionBar.h"
 #include "icons/IconList.h"
@@ -129,11 +131,14 @@ InstancePanel::~InstancePanel()
 
 void InstancePanel::createEntries()
 {
-    addEntry("mods", [this]() -> BasePage* {
-        auto* page = new ModFolderPage(m_instance, m_instance->loaderModList());
-        page->setFilter("%1 (*.zip *.jar *.litemod *.nilmod)");
-        return page;
-    });
+    addEntry(
+        "mods",
+        [this]() -> BasePage* {
+            auto* page = new ModFolderPage(m_instance, m_instance->loaderModList());
+            page->setFilter("%1 (*.zip *.jar *.litemod *.nilmod)");
+            return page;
+        },
+        [this] { return !Mason::currentLoader(m_instance->getPackProfile()).isEmpty(); });
     addEntry("worlds", [this]() -> BasePage* { return new WorldListPage(m_instance, m_instance->worldList()); });
     addEntry("servers", [this]() -> BasePage* { return new ServersPage(m_instance); });
     addEntry("resourcepacks", [this]() -> BasePage* { return new ResourcePackPage(m_instance, m_instance->resourcePackList()); });
@@ -234,7 +239,7 @@ QWidget* InstancePanel::createNavigation()
         }
         entry->tab = new QToolButton;
         setUp(entry->tab, c_icons.value(id));
-        connect(entry->tab, &QToolButton::clicked, this, [this, id] { selectPage(id); });
+        connect(entry->tab, &QToolButton::clicked, this, [this, id] { openPage(id); });
 
         entry->count = new QLabel(entry->tab);
         entry->count->setProperty("role", "count");
@@ -347,7 +352,7 @@ void InstancePanel::setInstance(MinecraftInstance* instance)
         disconnect(m_instance, nullptr, this, nullptr);
     }
     // an empty log is of no use, it is opened again when the game is started
-    const QString wanted = m_current == "console" && !(instance && instance->isRunning()) ? QStringLiteral("mods") : m_current;
+    const QString wanted = m_wanted == "console" && !(instance && instance->isRunning()) ? QStringLiteral("mods") : m_wanted;
     clearPages();
     m_instance = instance;
     m_versions->setInstance(instance);
@@ -367,7 +372,7 @@ void InstancePanel::setInstance(MinecraftInstance* instance)
         });
         connect(instance, &BaseInstance::propertiesChanged, this, &InstancePanel::refresh);
         if (!selectPage(wanted)) {
-            selectPage("mods");
+            selectDefaultPage();
         }
     }
     refresh();
@@ -426,9 +431,25 @@ bool InstancePanel::selectPage(QString pageId)
         m_current = pageId;
         m_pages->setCurrentWidget(asWidget(entry->page));
         entry->page->opened();
+        if (pageId == "settings") {
+            Mason::filterSettings(asWidget(entry->page));
+        }
     }
     updateTabs();
     return true;
+}
+
+void InstancePanel::openPage(const QString& id)
+{
+    m_wanted = id;
+    selectPage(id);
+}
+
+void InstancePanel::selectDefaultPage()
+{
+    if (!selectPage("mods")) {
+        selectPage("worlds");
+    }
 }
 
 BasePage* InstancePanel::selectedPage() const
@@ -451,8 +472,8 @@ void InstancePanel::refreshContainer()
 {
     m_versions->refresh();
     const Entry* entry = find(m_current);
-    if (entry && entry->visible && !entry->visible()) {
-        selectPage("mods");
+    if (m_instance && entry && entry->visible && !entry->visible()) {
+        selectDefaultPage();
     }
     updateTabs();
 }
@@ -486,6 +507,7 @@ void InstancePanel::updateTabs()
             }
             continue;
         }
+        entry.tab->setVisible(!m_instance || !entry.visible || entry.visible());
         const int count = m_instance ? countOf(entry.id) : 0;
         entry.tab->setText(c_iconGap + entry.title);
         entry.count->setText(count > 0 ? QString::number(count) : QString());
@@ -504,7 +526,7 @@ void InstancePanel::fillMoreMenu()
         if (entry.tab || (entry.visible && !entry.visible())) {
             continue;
         }
-        m_moreMenu->addAction(entry.title, this, [this, id = entry.id] { selectPage(id); });
+        m_moreMenu->addAction(entry.title, this, [this, id = entry.id] { openPage(id); });
     }
     m_moreMenu->addSeparator();
     m_moreMenu->addActions(m_actions.more);
@@ -550,6 +572,9 @@ void InstancePanel::refresh()
         }
     } else {
         m_played->setText(tr("Not launched yet"));
+    }
+    if (auto* settings = asWidget(getPage("settings"))) {
+        Mason::filterSettings(settings);
     }
     updateLaunchButton();
     updateTabs();

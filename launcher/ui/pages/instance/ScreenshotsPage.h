@@ -75,6 +75,7 @@ class ScreenshotsPage : public QMainWindow, public BasePage {
    private slots:
     void on_actionUpload_triggered();
     void on_actionCopy_Image_triggered() const;
+    void on_actionSet_As_Background_triggered();
     void on_actionCopy_File_s_triggered() const;
     void on_actionDelete_triggered();
     void on_actionRename_triggered() const;

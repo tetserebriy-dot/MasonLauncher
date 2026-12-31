@@ -31,15 +31,10 @@
 #include <QTimer>
 #include <utility>
 #include "Result.h"
-#include "ui/themes/BrightTheme.h"
 #include "ui/themes/CatPack.h"
 #include "ui/themes/CustomTheme.h"
 #include "ui/themes/DarkTheme.h"
-#include "ui/themes/FreesmLightTheme.h"
-#include "ui/themes/FreesmTheme.h"
-#include "ui/themes/GruvboxTheme.h"
 #include "ui/themes/MasonTheme.h"
-#include "ui/themes/SystemTheme.h"
 
 #include "Application.h"
 #include "settings/SettingsObject.h"
@@ -53,12 +48,6 @@ ThemeManager::ThemeManager()
     searchPaths.prepend(":/icons");
     QIcon::setThemeSearchPaths(searchPaths);
 
-    themeDebugLog() << "Determining System Widget Theme...";
-    const auto& style = QApplication::style();
-    m_defaultStyle = style->objectName();
-    themeDebugLog() << "System theme seems to be:" << m_defaultStyle;
-
-    m_defaultPalette = QApplication::palette();
     m_defaultFont = QApplication::font();
     qApp->installEventFilter(this);
 
@@ -153,33 +142,15 @@ void ThemeManager::initializeIcons()
 void ThemeManager::initializeWidgets()
 {
     themeDebugLog() << "<> Initializing Widget Themes";
-    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<SystemTheme>(m_defaultStyle, m_defaultPalette, true));
-    auto darkThemeId = addTheme(std::make_unique<DarkTheme>());
-    themeDebugLog() << "Loading Built-in Theme:" << darkThemeId;
-    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<BrightTheme>());
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<MasonTheme>());
     Q_INIT_RESOURCE(mason);
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<MasonTheme>(QFileInfo(":/mason/mason-pixel/theme.json")));
     themeDebugLog() << "Loading Built-in Theme:"
                     << addTheme(std::make_unique<MasonTheme>(QFileInfo(":/mason/mason-pixel-moss/theme.json")));
-    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<FreesmTheme>());
-    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<GruvboxTheme>());
-    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<FreesmLightTheme>());
-
-    themeDebugLog() << "<> Initializing System Widget Themes";
-    QStringList styles = QStyleFactory::keys();
-    for (auto& st : styles) {
-#ifdef Q_OS_WINDOWS
-        if (QSysInfo::productVersion() != "11" && st == "windows11") {
-            continue;
-        }
-#endif
-        themeDebugLog() << "Loading System Theme:" << addTheme(std::make_unique<SystemTheme>(st, m_defaultPalette, false));
-    }
-
     // TODO: need some way to differentiate same name themes in different subdirectories
     //  (maybe smaller grey text next to theme name in dropdown?)
 
+    DarkTheme baseTheme;  // for themes that set only a part of the colors
     if (!m_applicationThemeFolder.mkpath(".")) {
         themeWarningLog() << "Couldn't create theme folder";
     }
@@ -195,7 +166,7 @@ void ThemeManager::initializeWidgets()
             if (MasonTheme::accepts(themeJson)) {
                 addTheme(std::make_unique<MasonTheme>(themeJson));
             } else {
-                addTheme(std::make_unique<CustomTheme>(getTheme(darkThemeId), themeJson, true));
+                addTheme(std::make_unique<CustomTheme>(&baseTheme, themeJson, true));
             }
         } else {
             // Load pure QSS Themes
@@ -205,7 +176,7 @@ void ThemeManager::initializeWidgets()
                 QFile customThemeFile(stylesheetEntry.absoluteFilePath());
                 QFileInfo customThemeFileInfo(customThemeFile);
                 themeDebugLog() << "Loading QSS Theme from:" << customThemeFileInfo.absoluteFilePath();
-                addTheme(std::make_unique<CustomTheme>(getTheme(darkThemeId), customThemeFileInfo, false));
+                addTheme(std::make_unique<CustomTheme>(&baseTheme, customThemeFileInfo, false));
             }
         }
     }
@@ -431,9 +402,7 @@ void ThemeManager::applyCurrentlySelectedTheme(bool initial)
     setIconTheme(settings->get("IconTheme").toString());
     themeDebugLog() << "<> Icon theme set.";
     auto applicationTheme = settings->get("ApplicationTheme").toString();
-    if (applicationTheme == "") {
-        applicationTheme = m_defaultStyle;
-    } else if (!isValidApplicationTheme(applicationTheme)) {
+    if (!isValidApplicationTheme(applicationTheme)) {
         themeWarningLog() << "Theme" << applicationTheme << "is gone, using the default one";
         applicationTheme = "mason-pixel-moss";
     }

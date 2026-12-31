@@ -78,7 +78,7 @@ void InstanceSidebar::retranslate()
 {
     m_search->setPlaceholderText(tr("Find instance"));
     m_create->setToolTip(tr("New instance"));
-    m_menu->setToolTip(tr("Settings and help"));
+    m_menu->setToolTip(tr("Settings"));
 }
 
 void InstanceSidebar::paintEvent(QPaintEvent* /*event*/)

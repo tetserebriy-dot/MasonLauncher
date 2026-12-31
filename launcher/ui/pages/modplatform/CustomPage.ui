@@ -10,173 +10,153 @@
     <height>607</height>
    </rect>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_5">
-   <property name="leftMargin">
-    <number>0</number>
-   </property>
+  <layout class="QHBoxLayout" name="pageLayout" stretch="1,1000,1">
    <property name="topMargin">
-    <number>0</number>
-   </property>
-   <property name="rightMargin">
-    <number>0</number>
-   </property>
-   <property name="bottomMargin">
-    <number>0</number>
+    <number>12</number>
    </property>
    <item>
-    <widget class="QScrollArea" name="scrollArea">
-     <property name="widgetResizable">
-      <bool>true</bool>
+    <spacer name="leftSpacer">
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
      </property>
-     <widget class="QWidget" name="content">
-      <property name="geometry">
-       <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>813</width>
-        <height>605</height>
-       </rect>
-      </property>
-      <layout class="QVBoxLayout" name="verticalLayout_3">
-       <item>
-        <layout class="QHBoxLayout" name="minecraftLayout">
-         <item>
-          <widget class="VersionSelectWidget" name="versionList" native="true">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout">
-           <item>
-            <widget class="QLabel" name="label">
-             <property name="text">
-              <string>Filter</string>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignCenter</set>
-             </property>
-            </widget>
-           </item>
-           <item>
+    </spacer>
+   </item>
+   <item>
+    <layout class="QVBoxLayout" name="columnLayout" stretch="1000,1">
+     <item>
+      <widget class="QWidget" name="content" native="true">
+       <property name="maximumSize">
+        <size>
+         <width>940</width>
+         <height>540</height>
+        </size>
+       </property>
+       <layout class="QGridLayout" name="contentLayout" rowstretch="0,0,1" columnstretch="1,1">
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <property name="horizontalSpacing">
+         <number>32</number>
+        </property>
+        <property name="verticalSpacing">
+         <number>10</number>
+        </property>
+        <item row="0" column="0">
+         <layout class="QHBoxLayout" name="labelRow">
+          <item>
+           <widget class="QLabel" name="label">
+            <property name="text">
+             <string>Minecraft version</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="labelSpacer">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="refreshBtn">
+            <property name="autoDefault">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string>Refresh</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item row="0" column="1">
+         <layout class="QHBoxLayout" name="loaderLabelRow">
+          <item>
+           <widget class="QLabel" name="loaderLabel">
+            <property name="text">
+             <string>Mod Loader</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="loaderLabelSpacer">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="loaderRefreshBtn">
+            <property name="autoDefault">
+             <bool>false</bool>
+            </property>
+            <property name="text">
+             <string>Refresh</string>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item row="1" column="0">
+         <layout class="QGridLayout" name="filterLayout" columnstretch="1,1,1">
+          <property name="verticalSpacing">
+           <number>8</number>
+          </property>
+           <item row="0" column="0">
             <widget class="QCheckBox" name="releaseFilter">
              <property name="text">
               <string>Releases</string>
-             </property>
-             <property name="checkable">
-              <bool>true</bool>
              </property>
              <property name="checked">
               <bool>true</bool>
              </property>
             </widget>
            </item>
-           <item>
+           <item row="0" column="1">
             <widget class="QCheckBox" name="snapshotFilter">
              <property name="text">
               <string>Snapshots</string>
              </property>
-             <property name="checkable">
-              <bool>true</bool>
-             </property>
             </widget>
            </item>
-           <item>
-            <widget class="QCheckBox" name="betaFilter">
-             <property name="text">
-              <string>Betas</string>
-             </property>
-             <property name="checkable">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QCheckBox" name="alphaFilter">
-             <property name="text">
-              <string>Alphas</string>
-             </property>
-             <property name="checkable">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
+           <item row="0" column="2">
             <widget class="QCheckBox" name="experimentsFilter">
              <property name="text">
               <string>Experiments</string>
              </property>
-             <property name="checkable">
-              <bool>true</bool>
-             </property>
             </widget>
            </item>
-           <item>
-            <spacer name="verticalSpacer">
-             <property name="orientation">
-              <enum>Qt::Vertical</enum>
-             </property>
-             <property name="sizeHint" stdset="0">
-              <size>
-               <width>20</width>
-               <height>40</height>
-              </size>
-             </property>
-            </spacer>
-           </item>
-           <item>
-            <widget class="QPushButton" name="refreshBtn">
+           <item row="1" column="0">
+            <widget class="QCheckBox" name="betaFilter">
              <property name="text">
-              <string>Refresh</string>
+              <string>Betas</string>
              </property>
             </widget>
            </item>
-          </layout>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <widget class="Line" name="line">
-         <property name="sizePolicy">
-          <sizepolicy hsizetype="Minimum" vsizetype="Fixed">
-           <horstretch>0</horstretch>
-           <verstretch>0</verstretch>
-          </sizepolicy>
-         </property>
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="loaderLayout">
-         <item>
-          <widget class="VersionSelectWidget" name="loaderVersionList" native="true">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <layout class="QVBoxLayout" name="verticalLayout_2">
-           <item>
-            <widget class="QLabel" name="loaderLabel">
+           <item row="1" column="1">
+            <widget class="QCheckBox" name="alphaFilter">
              <property name="text">
-              <string>Mod Loader</string>
-             </property>
-             <property name="alignment">
-              <set>Qt::AlignCenter</set>
+              <string>Alphas</string>
              </property>
             </widget>
            </item>
-           <item>
+         </layout>
+        </item>
+        <item row="1" column="1">
+         <layout class="QGridLayout" name="loaderLayout" columnstretch="1,1,1,1">
+          <property name="verticalSpacing">
+           <number>8</number>
+          </property>
+           <item row="0" column="0">
             <widget class="QRadioButton" name="noneFilter">
              <property name="text">
               <string>None</string>
@@ -189,27 +169,7 @@
              </attribute>
             </widget>
            </item>
-           <item>
-            <widget class="QRadioButton" name="neoForgeFilter">
-             <property name="text">
-              <string>NeoForge</string>
-             </property>
-             <attribute name="buttonGroup">
-              <string notr="true">loaderBtnGroup</string>
-             </attribute>
-            </widget>
-           </item>
-           <item>
-            <widget class="QRadioButton" name="forgeFilter">
-             <property name="text">
-              <string>Forge</string>
-             </property>
-             <attribute name="buttonGroup">
-              <string notr="true">loaderBtnGroup</string>
-             </attribute>
-            </widget>
-           </item>
-           <item>
+           <item row="0" column="1">
             <widget class="QRadioButton" name="fabricFilter">
              <property name="text">
               <string>Fabric</string>
@@ -219,7 +179,27 @@
              </attribute>
             </widget>
            </item>
-           <item>
+           <item row="0" column="2">
+            <widget class="QRadioButton" name="neoForgeFilter">
+             <property name="text">
+              <string>NeoForge</string>
+             </property>
+             <attribute name="buttonGroup">
+              <string notr="true">loaderBtnGroup</string>
+             </attribute>
+            </widget>
+           </item>
+           <item row="0" column="3">
+            <widget class="QRadioButton" name="forgeFilter">
+             <property name="text">
+              <string>Forge</string>
+             </property>
+             <attribute name="buttonGroup">
+              <string notr="true">loaderBtnGroup</string>
+             </attribute>
+            </widget>
+           </item>
+           <item row="1" column="0">
             <widget class="QRadioButton" name="quiltFilter">
              <property name="text">
               <string>Quilt</string>
@@ -229,7 +209,7 @@
              </attribute>
             </widget>
            </item>
-           <item>
+           <item row="1" column="1">
             <widget class="QRadioButton" name="liteLoaderFilter">
              <property name="text">
               <string>LiteLoader</string>
@@ -239,7 +219,7 @@
              </attribute>
             </widget>
            </item>
-           <item>
+           <item row="1" column="2">
             <widget class="QRadioButton" name="cleanroomFilter">
              <property name="text">
               <string>Cleanroom</string>
@@ -249,33 +229,40 @@
              </attribute>
             </widget>
            </item>
-           <item>
-            <spacer name="verticalSpacer_2">
-             <property name="orientation">
-              <enum>Qt::Vertical</enum>
-             </property>
-             <property name="sizeHint" stdset="0">
-              <size>
-               <width>20</width>
-               <height>40</height>
-              </size>
-             </property>
-            </spacer>
-           </item>
-           <item>
-            <widget class="QPushButton" name="loaderRefreshBtn">
-             <property name="text">
-              <string>Refresh</string>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </item>
-        </layout>
-       </item>
-      </layout>
-     </widget>
-    </widget>
+         </layout>
+        </item>
+        <item row="2" column="0">
+         <widget class="VersionSelectWidget" name="versionList" native="true">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding"/>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="VersionSelectWidget" name="loaderVersionList" native="true">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Expanding" vsizetype="Expanding"/>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <spacer name="bottomSpacer">
+       <property name="orientation">
+        <enum>Qt::Vertical</enum>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="rightSpacer">
+     <property name="orientation">
+      <enum>Qt::Horizontal</enum>
+     </property>
+    </spacer>
    </item>
   </layout>
  </widget>

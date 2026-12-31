@@ -1703,10 +1703,10 @@ void MainWindow::createMasonLayout()
     launcherMenu->addAction(ui->actionSettings);
     launcherMenu->addAction(ui->actionChangeTheme);
     launcherMenu->addMenu(ui->foldersMenu);
-    launcherMenu->addMenu(ui->helpMenu);
     launcherMenu->addSeparator();
     launcherMenu->addAction(ui->actionCheckUpdate);
     launcherMenu->addAction(ui->actionUndoTrashInstance);
+    launcherMenu->addAction(ui->actionAbout);
 
     m_panel = new InstancePanel(actions, this);
     connect(m_panel, &InstancePanel::versionChanged, view->viewport(), qOverload<>(&QWidget::update));

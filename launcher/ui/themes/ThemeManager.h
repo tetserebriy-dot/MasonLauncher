@@ -20,8 +20,8 @@
 
 #include <QDir>
 #include <QFont>
-#include <QObject>
 #include <QLoggingCategory>
+#include <QObject>
 #include <QString>
 #include <memory>
 
@@ -73,8 +73,6 @@ class ThemeManager : public QObject {
     QDir m_applicationThemeFolder{"themes"};
     QDir m_catPacksFolder{"catpacks"};
     std::map<QString, std::unique_ptr<CatPack>> m_catPacks;
-    QPalette m_defaultPalette;
-    QString m_defaultStyle;
     LogColors m_logColors;
     ThemeSkin m_skin;
     QFont m_defaultFont;
@@ -108,6 +106,5 @@ class ThemeManager : public QObject {
     NSObject* m_windowTitlebarObserver = nullptr;
 #endif
 
-    static inline const QStringList s_builtinIcons{"pe_colored", "pe_light", "pe_dark",    "pe_blue", "breeze_light", "breeze_dark",
-                                                   "iOS",        "flat",     "flat_white", "multimc", "fluent",       "fluent_dark"};
+    static inline const QStringList s_builtinIcons{"fluent_dark", "breeze_dark", "flat_white", "pe_colored"};
 };

@@ -15,7 +15,9 @@
 
 #include "PageDialog.h"
 
+#include <QCheckBox>
 #include <QDialogButtonBox>
+#include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -23,12 +25,13 @@
 #include "Application.h"
 #include "settings/SettingsObject.h"
 
+#include "ui/mason/SettingsFilter.h"
 #include "ui/widgets/PageContainer.h"
 
 PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidget* parent) : QDialog(parent)
 {
     setWindowTitle(pageProvider->dialogTitle());
-    m_container = new PageContainer(pageProvider, std::move(defaultId), this);
+    m_container = new PageContainer(pageProvider, defaultId, this);
 
     auto* mainLayout = new QVBoxLayout(this);
 
@@ -47,7 +50,31 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     buttons->button(QDialogButtonBox::Ok)->setText(tr("&OK"));
     buttons->button(QDialogButtonBox::Cancel)->setText(tr("&Cancel"));
     buttons->setContentsMargins(0, 0, 6, 6);
-    m_container->addButtons(buttons);
+
+    auto* advanced = new QCheckBox(tr("Show advanced settings"));
+    const auto filterPages = [this] {
+        for (auto* page : m_container->getPages()) {
+            Mason::filterSettings(dynamic_cast<QWidget*>(page));
+        }
+        m_container->refreshContainer();
+    };
+    connect(advanced, &QCheckBox::toggled, this, [filterPages](bool on) {
+        APPLICATION->settings()->set("ShowAdvancedSettings", on);
+        filterPages();
+    });
+    advanced->setChecked(APPLICATION->settings()->get("ShowAdvancedSettings").toBool());
+    // the wanted page may be one of the hidden ones
+    if (const auto* page = m_container->getPage(defaultId); page && !page->shouldDisplay()) {
+        advanced->setChecked(true);
+        m_container->selectPage(defaultId);
+    }
+    filterPages();
+
+    auto* bottom = new QHBoxLayout;
+    bottom->setContentsMargins(12, 0, 0, 0);
+    bottom->addWidget(advanced);
+    bottom->addWidget(buttons, 1);
+    m_container->addButtons(bottom);
 
     connect(buttons->button(QDialogButtonBox::Ok), &QPushButton::clicked, this, &PageDialog::accept);
     connect(buttons->button(QDialogButtonBox::Cancel), &QPushButton::clicked, this, &PageDialog::reject);

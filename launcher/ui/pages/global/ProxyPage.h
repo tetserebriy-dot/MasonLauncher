@@ -40,6 +40,7 @@
 #include <QDialog>
 #include <memory>
 
+#include "ui/mason/SettingsFilter.h"
 #include "ui/pages/BasePage.h"
 
 namespace Ui {
@@ -56,6 +57,7 @@ class ProxyPage : public QWidget, public BasePage {
     QString displayName() const override { return tr("Proxy"); }
     QIcon icon() const override { return QIcon::fromTheme("proxy"); }
     QString id() const override { return "proxy-settings"; }
+    bool shouldDisplay() const override { return Mason::showsAdvancedSettings(); }
     QString helpPage() const override { return "Proxy-settings"; }
     bool apply() override;
     void retranslate() override;

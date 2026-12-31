@@ -873,6 +873,8 @@ SET(LAUNCHER_SOURCES
     ui/mason/LoaderNames.h
     ui/mason/PageToolBar.cpp
     ui/mason/PageToolBar.h
+    ui/mason/SettingsFilter.cpp
+    ui/mason/SettingsFilter.h
     ui/mason/PixelTiles.cpp
     ui/mason/PixelTiles.h
     ui/mason/ThemeSkin.cpp
@@ -923,7 +925,6 @@ SET(LAUNCHER_SOURCES
     ui/setupwizard/LanguageWizardPage.h
     ui/setupwizard/PasteWizardPage.cpp
     ui/setupwizard/PasteWizardPage.h
-    ui/setupwizard/ThemeWizardPage.h
     ui/setupwizard/AutoJavaWizardPage.cpp
     ui/setupwizard/AutoJavaWizardPage.h
     ui/setupwizard/LoginWizardPage.cpp
@@ -932,16 +933,8 @@ SET(LAUNCHER_SOURCES
     # GUI - themes
     ui/themes/FusionTheme.cpp
     ui/themes/FusionTheme.h
-    ui/themes/FreesmTheme.cpp
-    ui/themes/FreesmTheme.h
     ui/themes/MasonTheme.cpp
     ui/themes/MasonTheme.h
-    ui/themes/GruvboxTheme.cpp
-    ui/themes/GruvboxTheme.h
-    ui/themes/FreesmLightTheme.cpp
-    ui/themes/FreesmLightTheme.h
-    ui/themes/BrightTheme.cpp
-    ui/themes/BrightTheme.h
     ui/themes/CustomTheme.cpp
     ui/themes/CustomTheme.h
     ui/themes/DarkTheme.cpp
@@ -950,8 +943,6 @@ SET(LAUNCHER_SOURCES
     ui/themes/ITheme.h
     ui/themes/HintOverrideProxyStyle.cpp
     ui/themes/HintOverrideProxyStyle.h
-    ui/themes/SystemTheme.cpp
-    ui/themes/SystemTheme.h
     ui/themes/IconTheme.cpp
     ui/themes/IconTheme.h
     ui/themes/ThemeManager.cpp
@@ -1297,16 +1288,10 @@ endif()
 qt_add_resources(LAUNCHER_RESOURCES
     resources/backgrounds/backgrounds.qrc
     resources/multimc/multimc.qrc
-    resources/pe_dark/pe_dark.qrc
-    resources/pe_light/pe_light.qrc
     resources/pe_colored/pe_colored.qrc
-    resources/pe_blue/pe_blue.qrc
     resources/breeze_dark/breeze_dark.qrc
-    resources/breeze_light/breeze_light.qrc
-    resources/fluent/fluent.qrc
     resources/fluent_dark/fluent_dark.qrc
     resources/mason/mason.qrc
-    resources/flat/flat.qrc
     resources/flat_white/flat_white.qrc
     resources/documents/documents.qrc
     resources/shaders/shaders.qrc
