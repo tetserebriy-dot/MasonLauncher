@@ -61,6 +61,7 @@
 #include "launch/steps/TextPrint.h"
 #include "tasks/Task.h"
 #include "ui/dialogs/ChooseOfflineNameDialog.h"
+#include "ui/mason/GameVersion.h"
 
 LaunchController::LaunchController() = default;
 
@@ -374,6 +375,10 @@ void LaunchController::launchInstance()
         QMessageBox::critical(m_parentWidget, tr("Error!"), tr("Couldn't load the instance profile."));
         emitFailed(tr("Couldn't load the instance profile."));
         return;
+    }
+
+    if (m_actualLaunchMode != LaunchMode::Offline) {
+        Mason::updateToLatest(m_instance, m_parentWidget);
     }
 
     m_launcher = m_instance->createLaunchTask(m_session, m_targetToJoin);

@@ -117,7 +117,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent), ui(new Ui::AboutDia
     QString urlText("<html><head/><body><p><a href=\"%1\">%1</a></p></body></html>");
     ui->urlLabel->setText(urlText.arg(BuildConfig.LAUNCHER_GIT));
 
-    ui->copyLabel->setText(BuildConfig.LAUNCHER_COPYRIGHT);
+    ui->copyLabel->setText(BuildConfig.LAUNCHER_COPYRIGHT + "\nNot an official Minecraft product. Not approved by or associated with Mojang or Microsoft.");
 
     connect(ui->closeButton, &QPushButton::clicked, this, &AboutDialog::close);
 

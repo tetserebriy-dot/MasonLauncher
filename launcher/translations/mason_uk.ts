@@ -172,8 +172,8 @@
         <translation>Сховати</translation>
     </message>
     <message>
-        <source>The game updates itself on launch, but %1 and mods do not. They may stop working after an update.</source>
-        <translation>Гра оновлюється під час запуску сама, а %1 і моди ні. Після оновлення вони можуть перестати працювати.</translation>
+        <source>The game updates itself on launch as soon as %1 supports the new version. If there are mods, you will be asked first.</source>
+        <translation>Гра оновиться під час запуску, коли нову версію підтримає %1. Якщо є моди, спершу запитаю.</translation>
     </message>
     <message>
         <source>Minecraft version</source>
@@ -315,6 +315,69 @@
     <message>
         <source>%1: a .wav file is needed, resources/%2 is not found</source>
         <translation>%1: потрібен файл .wav, resources/%2 не знайдено</translation>
+    </message>
+</context>
+<context>
+    <name>GameVersion</name>
+    <message>
+        <source>Minecraft %1 is out</source>
+        <translation>Вийшла Minecraft %1</translation>
+    </message>
+    <message>
+        <source>This instance has mods for %1. They may not work with %2 until you update them too.</source>
+        <translation>У цій збірці моди для %1. З %2 вони можуть не працювати, доки не оновиш і їх.</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Оновити</translation>
+    </message>
+    <message>
+        <source>Stay on %1</source>
+        <translation>Залишитися на %1</translation>
+    </message>
+</context>
+<context>
+    <name>WorldBackupTask</name>
+    <message>
+        <source>Could not read the world "%1" to make its copy.</source>
+        <translation>Не вдалося прочитати світ «%1», щоб зробити копію.</translation>
+    </message>
+    <message>
+        <source>old version</source>
+        <translation>стара версія</translation>
+    </message>
+    <message>
+        <source>Making a copy of the world "%1"</source>
+        <translation>Роблю копію світу «%1»</translation>
+    </message>
+    <message>
+        <source>Could not make a copy of the world "%1": %2
+The world was not changed. Copies can be turned off on the worlds page.</source>
+        <translation>Не вдалося зробити копію світу «%1»: %2
+Світ не змінено. Копії можна вимкнути на вкладці «Світи».</translation>
+    </message>
+    <message>
+        <source>Could not save %1</source>
+        <translation>Не вдалося зберегти %1</translation>
+    </message>
+</context>
+<context>
+    <name>WorldListPage</name>
+    <message>
+        <source>Make a copy to backups</source>
+        <translation>Зробити резервну копію</translation>
+    </message>
+    <message>
+        <source>Open backups</source>
+        <translation>Відкрити резервні копії</translation>
+    </message>
+    <message>
+        <source>Back up before a version change</source>
+        <translation>Копія перед зміною версії</translation>
+    </message>
+    <message>
+        <source>When a world is about to be opened in another version of the game, it is archived first</source>
+        <translation>Якщо світ відкривають в іншій версії гри, спершу зберігається його архів</translation>
     </message>
 </context>
 </TS>

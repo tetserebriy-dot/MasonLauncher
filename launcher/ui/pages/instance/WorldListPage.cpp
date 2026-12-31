@@ -63,6 +63,7 @@
 #include <memory>
 
 #include "FileSystem.h"
+#include "minecraft/WorldBackup.h"
 
 #include "DesktopServices.h"
 #include "Json.h"
@@ -118,6 +119,7 @@ WorldListPage::WorldListPage(MinecraftInstance* inst, WorldList* worlds, QWidget
 {
     m_ui->setupUi(this);
 
+    addBackupActions();
     m_ui->toolBar->insertSpacer(m_ui->actionRefresh);
 
     auto* proxy = new WorldListProxyModel(this);
@@ -154,6 +156,42 @@ WorldListPage::WorldListPage(MinecraftInstance* inst, WorldList* worlds, QWidget
     connect(APPLICATION->settings()->getSetting("WorldTools").get(), &Setting::SettingChanged, this, [this] { populateWorldToolsMenu(); });
 
     worldChanged();
+}
+
+void WorldListPage::addBackupActions()
+{
+    m_backup = new QAction(tr("Make a copy to backups"), this);
+    m_backup->setObjectName("actionBackup");
+    connect(m_backup, &QAction::triggered, this, [this] {
+        if (!worldSafetyNagQuestion(m_backup->text())) {
+            return;
+        }
+        QStringList folders;
+        for (const auto& index : getSelectedWorlds()) {
+            folders << m_worlds->data(index, WorldList::FolderRole).toString();
+        }
+        WorldBackupTask task(m_inst, folders);
+        ProgressDialog dialog(this);
+        dialog.execWithTask(&task);
+        if (task.getState() == Task::State::Failed) {
+            QMessageBox::warning(this, m_backup->text(), task.failReason());
+        }
+    });
+
+    auto* folder = new QAction(tr("Open backups"), this);
+    folder->setObjectName("actionOpenBackups");
+    connect(folder, &QAction::triggered, this, [this] { DesktopServices::openPath(WorldBackupTask::backupFolder(m_inst), true); });
+
+    auto* automatic = new QAction(tr("Back up before a version change"), this);
+    automatic->setObjectName("actionAutomaticBackup");
+    automatic->setCheckable(true);
+    automatic->setChecked(APPLICATION->settings()->get("BackupWorlds").toBool());
+    automatic->setToolTip(tr("When a world is about to be opened in another version of the game, it is archived first"));
+    connect(automatic, &QAction::toggled, this, [](bool on) { APPLICATION->settings()->set("BackupWorlds", on); });
+
+    for (auto* action : { m_backup, folder, automatic }) {
+        m_ui->toolBar->insertActionBefore(m_ui->actionReset_Icon, action);
+    }
 }
 
 void WorldListPage::openedImpl()
@@ -427,6 +465,7 @@ void WorldListPage::worldChanged()
     m_ui->actionRemove->setEnabled(m_ui->worldTreeView->selectionModel()->hasSelection());
     m_ui->actionCopy->setEnabled(enable);
     m_ui->actionRename->setEnabled(enable);
+    m_backup->setEnabled(m_ui->worldTreeView->selectionModel()->hasSelection());
     m_ui->actionData_Packs->setEnabled(enable);
     m_ui->actionWorldTools->setEnabled(enable);
     const auto selected = getSelectedWorlds();

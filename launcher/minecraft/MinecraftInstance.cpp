@@ -95,6 +95,7 @@
 #include "AssetsUtils.h"
 #include "MinecraftLoadAndCheck.h"
 #include "PackProfile.h"
+#include "WorldBackup.h"
 
 #include "tools/BaseProfiler.h"
 
@@ -202,6 +203,7 @@ void MinecraftInstance::loadSpecificSettings()
     m_settings->registerSetting("AutomaticJava", false);
     m_settings->registerSetting("UseLatestMinecraftVersion", false);
     m_settings->registerSetting("UseLatestMinecraftVersionType", "release");
+    m_settings->registerSetting("SkippedMinecraftVersion", "");
 
     if (auto global_settings = globalSettings()) {
         m_settings->registerOverride(global_settings->getSetting("JavaPath"), locationOverride);
@@ -1234,6 +1236,11 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
     auto mode = session->launchMode != LaunchMode::Offline ? Net::Mode::Online : Net::Mode::Offline;
     {
         process->appendStep(makeShared<TaskStepWrapper>(pptr, makeShared<MinecraftLoadAndCheck>(this, mode)));
+    }
+
+    // the game converts worlds to its version, there is no way back without a copy
+    {
+        process->appendStep(makeShared<TaskStepWrapper>(pptr, makeShared<WorldBackupTask>(this)));
     }
 
     // check java

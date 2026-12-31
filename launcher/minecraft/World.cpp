@@ -493,6 +493,14 @@ void World::loadFromLevelDat(QByteArray data)
     auto name = read_string(val, "LevelName");
     m_actualName = name ? *name : m_folderName;
 
+    try {
+        m_gameVersion = read_string(val.at("Version"), "Name").value_or(QString());
+    } catch (const std::out_of_range&) {
+        m_gameVersion.clear();
+    } catch (const std::bad_cast&) {
+        m_gameVersion.clear();
+    }
+
     auto timestamp = read_long(val, "LastPlayed");
     m_lastPlayed = timestamp ? QDateTime::fromMSecsSinceEpoch(*timestamp) : m_levelDatTime;
 

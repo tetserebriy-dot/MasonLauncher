@@ -332,6 +332,8 @@ set(MINECRAFT_SOURCES
     minecraft/VersionFilterData.h
     minecraft/VersionFilterData.cpp
     minecraft/World.h
+    minecraft/WorldBackup.cpp
+    minecraft/WorldBackup.h
     minecraft/World.cpp
     minecraft/WorldList.h
     minecraft/WorldList.cpp
@@ -858,6 +860,8 @@ SET(LAUNCHER_SOURCES
 
     # GUI - windows
     ui/MainWindow.h
+    ui/mason/GameVersion.cpp
+    ui/mason/GameVersion.h
     ui/mason/InstanceCardDelegate.cpp
     ui/mason/InstanceCardDelegate.h
     ui/mason/InstancePanel.cpp

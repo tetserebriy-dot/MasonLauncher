@@ -3,15 +3,14 @@
 
 #include <QAbstractItemView>
 #include <QComboBox>
-#include <QDir>
 #include <QGridLayout>
 #include <QLabel>
 #include <QWheelEvent>
 #include <algorithm>
 
 #include "Application.h"
+#include "GameVersion.h"
 #include "LoaderNames.h"
-#include "Version.h"
 #include "meta/Index.h"
 #include "meta/VersionList.h"
 #include "minecraft/Component.h"
@@ -19,11 +18,10 @@
 #include "minecraft/PackProfile.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/InstallLoaderDialog.h"
-#include "ui/dialogs/ProgressDialog.h"
 #include "ui/dialogs/VersionSelectDialog.h"
 
 namespace {
-const QString c_minecraft = QStringLiteral("net.minecraft");
+const QString& c_minecraft = Mason::MinecraftUid;
 const QString c_latestRelease = QStringLiteral("latest:release");
 const QString c_latestAny = QStringLiteral("latest:any");
 const QString c_other = QStringLiteral("other");
@@ -43,11 +41,6 @@ QComboBox* createCombo(int width, QWidget* parent)
     combo->setFixedWidth(width);
     combo->setMaxVisibleItems(16);
     return combo;
-}
-
-bool requiresMinecraft(const Meta::Version::Ptr& version)
-{
-    return std::ranges::any_of(version->requiredSet(), [](const Meta::Require& req) { return req.uid == c_minecraft; });
 }
 }  // namespace
 
@@ -119,13 +112,9 @@ VersionBar::State VersionBar::currentState() const
 {
     State state;
     state.minecraft = profile()->getComponentVersion(c_minecraft);
-    for (const auto& loader : Mason::loaders()) {
-        const auto component = profile()->getComponent(loader.uid);
-        if (component && component->isEnabled()) {
-            state.loaderUid = loader.uid;
-            state.loaderVersion = profile()->getComponentVersion(loader.uid);
-            break;
-        }
+    state.loaderUid = Mason::currentLoader(profile());
+    if (!state.loaderUid.isEmpty()) {
+        state.loaderVersion = profile()->getComponentVersion(state.loaderUid);
     }
     state.latest = m_instance->settings()->get("UseLatestMinecraftVersion").toBool();
     state.latestType = m_instance->settings()->get("UseLatestMinecraftVersionType").toString();
@@ -176,8 +165,10 @@ void VersionBar::fillVersions()
     const auto list = APPLICATION->metadataIndex()->get(c_minecraft);
     const bool loaded = list && list->isLoaded();
     const auto addLatest = [&](const QString& title, const QString& id, bool onlyRelease) {
-        const auto latest = loaded ? list->getLatest(onlyRelease) : nullptr;
-        m_version->addItem(latest ? QStringLiteral("%1 (%2)").arg(title, latest->descriptor()) : title, id);
+        // the selected one shows what is installed, it can be behind the newest version because of the loader or mods
+        const bool selected = state.latest && onlyRelease == (state.latestType == "release");
+        const QString version = selected ? state.minecraft : Mason::findNewestMinecraft(state.loaderUid, onlyRelease);
+        m_version->addItem(version.isEmpty() ? title : QStringLiteral("%1 (%2)").arg(title, version), id);
     };
     addLatest(tr("Latest release"), c_latestRelease, true);
     addLatest(tr("Latest with snapshots"), c_latestAny, false);
@@ -233,16 +224,11 @@ void VersionBar::updateNotice()
         text = tr("Installed mods may not work with this version.") +
                QStringLiteral(" &nbsp;<a href=\"revert\">%1</a> &nbsp; <a href=\"hide\">%2</a>").arg(tr("Undo"), tr("Hide"));
     } else if (state.latest && !state.loaderUid.isEmpty()) {
-        text = tr("The game updates itself on launch, but %1 and mods do not. They may stop working after an update.")
+        text = tr("The game updates itself on launch as soon as %1 supports the new version. If there are mods, you will be asked first.")
                    .arg(Mason::loaderName(state.loaderUid));
     }
     m_notice->setText(text);
     m_notice->setVisible(!text.isEmpty());
-}
-
-bool VersionBar::hasMods() const
-{
-    return !QDir(m_instance->modsRoot()).entryList({ "*.jar", "*.zip", "*.disabled" }, QDir::Files).isEmpty();
 }
 
 void VersionBar::applyChanges()
@@ -271,23 +257,11 @@ void VersionBar::finishChange(const State& before)
 {
     const State after = currentState();
     applyChanges();
-    if (hasMods() && (before.minecraft != after.minecraft || before.loaderUid != after.loaderUid)) {
+    if (Mason::hasMods(m_instance) && (before.minecraft != after.minecraft || before.loaderUid != after.loaderUid)) {
         m_previous = before;
     }
     refresh();
     emit changed();
-}
-
-void VersionBar::setMinecraftVersion(const QString& version)
-{
-    // a Java that was picked for the old version may not suit the new one
-    auto* settings = m_instance->settings();
-    if (APPLICATION->settings()->get("AutomaticJavaSwitch").toBool() && settings->get("AutomaticJava").toBool() &&
-        settings->get("OverrideJavaLocation").toBool()) {
-        settings->set("OverrideJavaLocation", false);
-        settings->set("JavaPath", "");
-    }
-    profile()->setComponentVersion(c_minecraft, version, true);
 }
 
 void VersionBar::versionPicked(int index)
@@ -299,9 +273,12 @@ void VersionBar::versionPicked(int index)
     const bool latest = picked == c_latestRelease || picked == c_latestAny;
     QString version = picked;
     if (latest) {
-        // without the list the version is updated on the next launch
-        const auto newest = list->isLoaded() ? list->getLatest(picked == c_latestRelease) : nullptr;
-        version = newest ? newest->descriptor() : before.minecraft;
+        // without a loaded list the version is updated on the next launch
+        if (!before.loaderUid.isEmpty()) {
+            Mason::loadVersionList(before.loaderUid, this);
+        }
+        const QString newest = Mason::findNewestMinecraft(before.loaderUid, picked == c_latestRelease);
+        version = newest.isEmpty() ? before.minecraft : newest;
     } else if (picked == c_other) {
         VersionSelectDialog dialog(list.get(), tr("Minecraft version"), this);
         dialog.setCurrentVersion(before.minecraft);
@@ -315,9 +292,10 @@ void VersionBar::versionPicked(int index)
     m_instance->settings()->set("UseLatestMinecraftVersion", latest);
     if (latest) {
         m_instance->settings()->set("UseLatestMinecraftVersionType", picked == c_latestRelease ? "release" : "any");
+        m_instance->settings()->set("SkippedMinecraftVersion", "");
     }
     if (version != before.minecraft) {
-        setMinecraftVersion(version);
+        Mason::setMinecraftVersion(m_instance, version);
         if (!matchLoader()) {
             m_previous = before;
             revert();
@@ -355,7 +333,7 @@ void VersionBar::revert()
     m_instance->settings()->set("UseLatestMinecraftVersion", state.latest);
     m_instance->settings()->set("UseLatestMinecraftVersionType", state.latestType);
     if (state.minecraft != currentState().minecraft) {
-        setMinecraftVersion(state.minecraft);
+        Mason::setMinecraftVersion(m_instance, state.minecraft);
     }
     removeLoaders(state.loaderUid);
     if (!state.loaderUid.isEmpty()) {
@@ -383,7 +361,7 @@ bool VersionBar::matchLoader()
     }
     const auto list = APPLICATION->metadataIndex()->get(state.loaderUid);
     const auto installed = list && list->isLoaded() ? list->getVersion(state.loaderVersion) : nullptr;
-    if (installed && !requiresMinecraft(installed)) {
+    if (installed && !Mason::isBoundToMinecraft(*list)) {
         return true;  // Fabric and Quilt loaders do not depend on the game version
     }
     return installLoader(state.loaderUid);
@@ -398,12 +376,7 @@ bool VersionBar::installLoader(const QString& uid)
 
     const QString name = Mason::loaderName(uid);
     const auto list = APPLICATION->metadataIndex()->get(uid);
-    if (!list->isLoaded()) {
-        ProgressDialog progress(this);
-        const auto task = list->getLoadTask();
-        progress.execWithTask(task.get());
-    }
-    if (!list->isLoaded() || list->count() == 0) {
+    if (!Mason::loadVersionList(uid, this)) {
         CustomMessageBox::selectable(this, name, tr("Could not get the list of %1 versions. Check your internet connection.").arg(name),
                                      QMessageBox::Warning)
             ->exec();
@@ -411,17 +384,7 @@ bool VersionBar::installLoader(const QString& uid)
     }
 
     const QString minecraft = profile()->getComponentVersion(c_minecraft);
-    QString version;
-    if (requiresMinecraft(list->versions().first())) {
-        auto match = list->getRecommendedForParent(c_minecraft, minecraft);
-        if (!match) {
-            match = list->getLatestForParent(c_minecraft, minecraft);
-        }
-        version = match ? match->descriptor() : QString();
-    } else if (!minecraft.startsWith("1.") || Version(minecraft) >= Version("1.14")) {
-        const auto recommended = list->getRecommended();
-        version = recommended ? recommended->descriptor() : list->versions().first()->descriptor();
-    }
+    const QString version = Mason::findLoaderBuild(*list, minecraft);
     if (version.isEmpty()) {
         CustomMessageBox::selectable(this, name, tr("There is no %1 for Minecraft %2. Nothing was changed.").arg(name, minecraft),
                                      QMessageBox::Information)

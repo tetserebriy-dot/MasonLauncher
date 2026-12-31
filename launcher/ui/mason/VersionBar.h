@@ -50,7 +50,6 @@ class VersionBar : public QWidget {
     void loaderPicked(int index);
     void revert();
 
-    void setMinecraftVersion(const QString& version);
     /// Installs the best version of the loader for the current Minecraft version. Empty uid removes the loader.
     bool installLoader(const QString& uid);
     /// Keeps the loader usable after Minecraft was changed.
@@ -59,7 +58,6 @@ class VersionBar : public QWidget {
     /// Save the changes and download what they need. The selectors are locked until it is done.
     void applyChanges();
     void finishChange(const State& before);
-    bool hasMods() const;
 
     QPointer<MinecraftInstance> m_instance;
     std::optional<State> m_previous;

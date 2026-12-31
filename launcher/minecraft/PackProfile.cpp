@@ -1079,27 +1079,3 @@ QList<ModPlatform::ModLoaderType> PackProfile::getModLoadersList()
     }
     return result;
 }
-
-bool PackProfile::updateLatestMinecraft(bool onlyRelease)
-{
-    const QString uid = "net.minecraft";
-    auto patch = getComponent(uid);
-    auto oldVersion = patch->getVersion();
-    patch->waitLoadMeta();  // make sure we have latest versions
-    auto list = patch->getVersionList();
-    if (!list) {
-        return false;
-    }
-
-    auto latest = list->getLatest(onlyRelease);
-
-    if (!latest) {
-        return false;  // the version list could not be loaded, keep the current version
-    }
-
-    if (oldVersion != latest->descriptor()) {
-        qDebug() << "Change" << uid << "to" << latest.get();
-        setComponentVersion(uid, latest->descriptor(), true);
-    }
-    return oldVersion != latest->descriptor();
-}

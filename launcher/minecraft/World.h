@@ -38,6 +38,8 @@ class World {
     int64_t bytes() const { return m_size; }
     QDateTime lastPlayed() const { return m_lastPlayed; }
     GameType gameType() const { return m_gameType; }
+    /// Version of the game that has opened the world last, empty before 1.9
+    QString gameVersion() const { return m_gameVersion; }
     int64_t seed() const { return m_randomSeed; }
     bool isValid() const { return m_isValid; }
     bool isOnFS() const { return m_containerFile.isDir(); }
@@ -86,6 +88,7 @@ class World {
     QString m_containerOffsetPath;
     QString m_folderName;
     QString m_actualName;
+    QString m_gameVersion;
     QString m_iconFile;
     QDateTime m_levelDatTime;
     QDateTime m_lastPlayed;

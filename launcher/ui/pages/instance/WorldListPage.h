@@ -73,6 +73,10 @@ class WorldListPage : public QMainWindow, public BasePage {
     MinecraftInstance* m_inst;
 
    private:
+    void addBackupActions();
+    QAction* m_backup = nullptr;
+
+   private:
     QModelIndex getSelectedWorld();
     QModelIndexList getSelectedWorlds();
     bool isWorldSafe(QModelIndex index);
