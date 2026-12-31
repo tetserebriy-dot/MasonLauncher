@@ -41,7 +41,7 @@ QJsonObject withPixelBase(QJsonObject root, const QString& pixelFolder)
         colors[it.key()] = it.value();
     }
     root["colors"] = colors;
-    for (const auto* key : { "font", "playFont", "cardRadius", "tiles" }) {
+    for (const auto* key : { "font", "playFont", "cardRadius", "tiles", "windowBorder" }) {
         if (!root.contains(QLatin1String(key))) {
             root[QLatin1String(key)] = base->value(QLatin1String(key));
         }

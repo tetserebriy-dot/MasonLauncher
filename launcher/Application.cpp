@@ -56,6 +56,7 @@
 #include "ui/MainWindow.h"
 #include "ui/mason/AccountsDialog.h"
 #include "ui/mason/Sound.h"
+#include "ui/mason/WindowFrame.h"
 #include "ui/ToolTipFilter.h"
 #include "ui/ViewLogWindow.h"
 
@@ -703,11 +704,17 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         // Theming
         m_settings->registerSetting("IconTheme", QString("fluent_dark"));
-        m_settings->registerSetting("ApplicationTheme", QString("mason"));
+        m_settings->registerSetting("ApplicationTheme", QString("mason-pixel-moss"));
         m_settings->registerSetting("BackgroundCat", QString("typescript"));
         m_settings->registerSetting("Snow", false);
         m_settings->registerSetting("ThemeSounds", true);
         m_settings->registerSetting("BackupWorlds", true);
+#ifdef Q_OS_WIN
+        m_settings->registerSetting("ThemedWindowFrame", true);
+#else
+        // other systems let the user choose the look of windows
+        m_settings->registerSetting("ThemedWindowFrame", false);
+#endif
         m_settings->registerSetting("BackgroundImage", "");
         m_settings->registerSetting("BackgroundDensity", 70);
         m_settings->registerSetting("StartupAccount", "");
@@ -917,11 +924,11 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         m_settings->registerSetting("NewsGeometry", "");
 
-        m_settings->registerSetting("ModDownloadGeometry", "");
-        m_settings->registerSetting("RPDownloadGeometry", "");
-        m_settings->registerSetting("TPDownloadGeometry", "");
-        m_settings->registerSetting("ShaderDownloadGeometry", "");
-        m_settings->registerSetting("DataPackDownloadGeometry", "");
+        m_settings->registerSetting("ModDownloadWindow", "");
+        m_settings->registerSetting("RPDownloadWindow", "");
+        m_settings->registerSetting("TPDownloadWindow", "");
+        m_settings->registerSetting("ShaderDownloadWindow", "");
+        m_settings->registerSetting("DataPackDownloadWindow", "");
 
         // data pack window
         // in future, more pages may be added - so this name is chosen to avoid needing migration
@@ -1316,6 +1323,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
     if (qgetenv("XDG_CURRENT_DESKTOP") == "gamescope") {
         installEventFilter(new ToolTipFilter);
+    }
+    if (m_settings->get("ThemedWindowFrame").toBool()) {
+        new WindowFrames(this);
     }
 
     // the setup wizard applies the selected theme itself before it is shown

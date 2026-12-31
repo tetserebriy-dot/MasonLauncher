@@ -50,6 +50,8 @@ class ThemeSkin {
     };
     /// Rounding of the selected instance
     int cardRadius() const { return m_cardRadius; }
+    /// Border around windows, 0 if there is none
+    int windowBorder() const { return m_windowBorder; }
     const Font& font() const { return m_font; }
     /// Font of the Play button
     const Font& playFont() const { return m_playFont; }
@@ -77,5 +79,6 @@ class ThemeSkin {
     QPixmap m_background;
     int m_density = 100;
     int m_cardRadius = 8;
+    int m_windowBorder = 0;
     QStringList m_problems;
 };

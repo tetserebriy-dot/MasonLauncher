@@ -93,7 +93,11 @@ void ProjectItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& o
             title = tr("%1 [installed]").arg(title);
         }
 
-        font.setPointSize(font.pointSize() + 2);
+        if (font.pointSize() > 0) {
+            font.setPointSize(font.pointSize() + 2);
+        } else {
+            font.setBold(true);  // a pixel font of the theme has one good size
+        }
         painter->setFont(font);
 
         title_height = QFontMetrics(font).height();

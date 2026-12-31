@@ -69,7 +69,9 @@ ResourceDownloadDialog::ResourceDownloadDialog(QWidget* parent,
 {
     setObjectName(QStringLiteral("ResourceDownloadDialog"));
 
-    resize(static_cast<int>(std::max(0.5 * parent->width(), 400.0)), static_cast<int>(std::max(0.75 * parent->height(), 400.0)));
+    setMinimumSize(900, 600);
+    // the parent may be only a page of the window
+    resize(parent->window()->size() * 0.92);
 
     setWindowIcon(QIcon::fromTheme("new"));
 
@@ -141,6 +143,7 @@ void ResourceDownloadDialog::initializeContainer()
 
     m_container = new PageContainer(this, {}, this);
     m_container->setSizePolicy(QSizePolicy::Policy::Preferred, QSizePolicy::Policy::Expanding);
+    m_container->useTabs();
     m_container->layout()->setContentsMargins(0, 0, 0, 0);
     m_verticalLayout.addWidget(m_container);
 
@@ -373,7 +376,7 @@ ResourceDownloadDialog* ResourceDownloadDialog::createMod(QWidget* parent,
                                                           MinecraftInstance* instance,
                                                           bool suppressInitialSearch)
 {
-    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("mods"), "ModDownloadGeometry", suppressInitialSearch);
+    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("mods"), "ModDownloadWindow", suppressInitialSearch);
     QList<BasePage*> pages;
 
     // need to load all resources for dependency task
@@ -409,7 +412,7 @@ ResourceDownloadDialog* ResourceDownloadDialog::createResourcePack(QWidget* pare
                                                                    MinecraftInstance* instance,
                                                                    bool suppressInitialSearch)
 {
-    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("resource packs"), "RPDownloadGeometry", suppressInitialSearch);
+    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("resource packs"), "RPDownloadWindow", suppressInitialSearch);
     QList<BasePage*> pages;
 
     auto* page = Modrinth::createResourcePackResourcePage(dialog, *instance);
@@ -430,7 +433,7 @@ ResourceDownloadDialog* ResourceDownloadDialog::createTexturePack(QWidget* paren
                                                                   MinecraftInstance* instance,
                                                                   bool suppressInitialSearch)
 {
-    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("texture packs"), "TPDownloadGeometry", suppressInitialSearch);
+    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("texture packs"), "TPDownloadWindow", suppressInitialSearch);
     QList<BasePage*> pages;
 
     auto* page = Modrinth::createTexturePackResourcePage(dialog, *instance);
@@ -451,7 +454,7 @@ ResourceDownloadDialog* ResourceDownloadDialog::createShaderPack(QWidget* parent
                                                                  MinecraftInstance* instance,
                                                                  bool suppressInitialSearch)
 {
-    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("shader packs"), "ShaderDownloadGeometry", suppressInitialSearch);
+    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("shader packs"), "ShaderDownloadWindow", suppressInitialSearch);
     QList<BasePage*> pages;
 
     auto* page = Modrinth::createShaderPackResourcePage(dialog, *instance);
@@ -472,7 +475,7 @@ ResourceDownloadDialog* ResourceDownloadDialog::createDataPack(QWidget* parent,
                                                                MinecraftInstance* instance,
                                                                bool suppressInitialSearch)
 {
-    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("data packs"), "DataPackDownloadGeometry", suppressInitialSearch);
+    auto* dialog = new ResourceDownloadDialog(parent, mods, instance, tr("data packs"), "DataPackDownloadWindow", suppressInitialSearch);
     QList<BasePage*> pages;
 
     auto* page = Modrinth::createDataPackResourcePage(dialog, *instance);

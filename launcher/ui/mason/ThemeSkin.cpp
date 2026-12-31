@@ -146,6 +146,7 @@ ThemeSkin ThemeSkin::fromJson(const QJsonObject& root, const QStringList& resour
     skin.readColors(root["colors"].toObject());
     skin.readPictures(root["images"].toObject(), resources);
     skin.m_cardRadius = qBound(0, root["cardRadius"].toInt(8), 24);
+    skin.m_windowBorder = qBound(0, root["windowBorder"].toInt(0), 12);
     skin.m_font = skin.readFont(root, "font", resources);
     skin.m_playFont = skin.readFont(root, "playFont", resources);
     skin.readSounds(root["sounds"].toObject(), resources);

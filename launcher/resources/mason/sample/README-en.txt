@@ -36,6 +36,7 @@ OPTIONAL
   "playFont": the same for the Play button.
   "base": "mason-pixel" instead of "mason" starts from the built-in pixel theme.
   "textShadow" in colors: shadow of the text on buttons, for example "#a0000000".
+  "windowBorder": border around windows, from 0 to 12 pixels.
   "cardRadius": rounding of the selected instance, 0 for square corners.
   style.css in the theme folder: Qt Style Sheets rules added to the standard ones, colors are written as @accent.
   Small icons are replaced by files in "resources": arrow-up.svg, arrow-down.svg, arrow-down-dark.svg, check.svg, radio.svg.

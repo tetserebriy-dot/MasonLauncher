@@ -31,16 +31,24 @@ QLabel[role="notice"] { color: @notice; padding-top: 6px; }
 #pageCard { background: @cardArea; border-radius: 10px; }
 #accountButton { text-align: left; padding: 0 20px 0 6px; }
 
+#titleBar { background: @sidebar; }
+#windowTitle { color: @text; }
+QToolButton[role="title"] { border-radius: 4px; padding: 0; }
+QToolButton[role="title"]:hover { background: @controlHover; }
+#titleClose:hover { background: @stop; }
+
 /* ---------- кнопки ---------- */
 QToolButton { background: transparent; border: none; border-radius: 6px; padding: 4px; color: @text; }
 QToolButton[role="nav"] { text-align: left; color: @textMuted; padding: 7px 28px 7px 10px; border-left: 3px solid transparent; }
 QToolButton[role="nav"]:hover { background: @hover; color: @text; }
 QToolButton[role="nav"]:checked { background: @selected; color: @text; border-left-color: @accent; }
 QToolButton[role="nav"]::menu-indicator { right: 8px; }
+QToolButton[role="pageTab"] { background: @control; color: @textMuted; padding: 6px 14px; }
+QToolButton[role="pageTab"]:checked { background: @accent; color: @accentText; }
 QLabel[role="count"] { color: @textMuted; }
 QToolButton[role="action"], QToolButton[role="mainAction"] { padding: 7px 12px; }
-QToolButton[role="mainAction"] { background: @control; color: @text; font-weight: 500; }
-QToolButton[role="mainAction"]:hover { background: @controlHover; }
+QToolButton[role="action"], QToolButton[role="mainAction"], #folderButton, QToolBar QToolButton, #instanceSidebar QToolButton { background: @control; color: @text; font-weight: 500; }
+QToolButton[role="action"]:hover, QToolButton[role="mainAction"]:hover, #folderButton:hover, QToolBar QToolButton:hover, #instanceSidebar QToolButton:hover { background: @controlHover; }
 QToolButton[role="action"][popupMode="1"], QToolButton[role="action"][popupMode="2"], QToolButton[role="mainAction"][popupMode="1"] { padding-right: 26px; }
 QToolButton::menu-button { border: none; width: 22px; border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
 QToolButton::menu-arrow { image: url(theme:arrow-down.svg); width: 12px; height: 12px; }
@@ -121,6 +129,7 @@ QMenu::item:selected { background: @border; }
 QMenu::item:disabled { color: @textDisabled; }
 QMenu::separator { height: 1px; background: @border; margin: 5px 8px; }
 
+QCommandLinkButton { qproperty-icon: url(theme:arrow-right.svg); }
 QToolBar { background: transparent; border: none; spacing: 4px; }
 QToolBar::separator { background: transparent; width: 8px; height: 10px; }
 QTabWidget::pane { border: none; }

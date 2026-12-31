@@ -2,7 +2,6 @@
 #include "PageToolBar.h"
 
 #include <QAction>
-#include <QCoreApplication>
 #include <QHBoxLayout>
 #include <QMainWindow>
 #include <QMenu>
@@ -17,6 +16,8 @@ namespace {
 /// Always visible. The first one found is highlighted.
 const QStringList c_mainActions = { "actionDownloadItem", "actionInstall_Loader", "actionUpdateItem", "actionAddItem",
                                     "actionAdd",          "actionChange_version" };
+/// For pages that have nothing to add or download.
+const QStringList c_folderActions = { "actionView_Folder", "actionViewFolder", "actionOpen_Folder" };
 /// Visible while something is selected.
 const QStringList c_selectionActions = { "actionJoin",       "actionCopy_Image", "actionUpload",
                                          "actionRemoveItem", "actionRemove",     "actionDelete" };
@@ -34,7 +35,7 @@ QList<QAction*> actionsOf(WideBar* bar)
     return actions;
 }
 
-/// Buttons in a row. Those that do not fit are hidden and go to the "Actions" menu.
+/// Buttons in a row. Those that do not fit are hidden, all actions are in the context menu of the page.
 class ActionRow : public QWidget {
    public:
     using QWidget::QWidget;
@@ -44,17 +45,11 @@ class ActionRow : public QWidget {
         m_items.append({ button, action, needsSelection });
         QObject::connect(action, &QAction::changed, this, [this] { fit(); });
     }
-    void setMore(QToolButton* more) { m_more = more; }
-
-    bool isShown(const QAction* action) const
-    {
-        return std::ranges::any_of(m_items, [action](const Item& item) { return item.action == action && !item.button->isHidden(); });
-    }
 
     void fit()
     {
         QList<Item*> wanted;
-        int width = m_more->sizeHint().width();
+        int width = 0;
         for (Item& item : m_items) {
             const bool useful = item.action->isVisible() && (!item.needsSelection || item.action->isEnabled());
             if (useful) {
@@ -77,8 +72,14 @@ class ActionRow : public QWidget {
 
     QSize minimumSizeHint() const override
     {
-        const int first = m_items.isEmpty() ? 0 : m_items.first().button->sizeHint().width() + layout()->spacing();
-        return { first + m_more->sizeHint().width(), QWidget::minimumSizeHint().height() };
+        // the height does not depend on what is shown now, so the page does not jump
+        QSize size;
+        for (const Item& item : m_items) {
+            const QSize button = item.button->sizeHint();
+            size = { size.isEmpty() ? button.width() : size.width(), qMax(size.height(), button.height()) };
+        }
+        const auto margins = layout()->contentsMargins();
+        return { size.width(), size.height() + margins.top() + margins.bottom() };
     }
 
    protected:
@@ -95,7 +96,6 @@ class ActionRow : public QWidget {
         bool needsSelection;
     };
     QList<Item> m_items;
-    QToolButton* m_more = nullptr;
 };
 
 QToolButton* createButton(QAction* action, QWidget* parent)
@@ -140,27 +140,12 @@ void Mason::compactPageToolBar(QWidget* page)
             }
         }
     };
-    auto* more = new QToolButton(row);
-    row->setMore(more);
     addButtons(c_mainActions, false);
     addButtons(c_selectionActions, true);
+    if (!std::ranges::any_of(shown, [](const QAction* action) { return c_mainActions.contains(action->objectName()); })) {
+        addButtons(c_folderActions, false);
+    }
 
-    auto* menu = new QMenu(row);
-    QObject::connect(menu, &QMenu::aboutToShow, menu, [menu, bar, row] {
-        menu->clear();
-        for (QAction* action : actionsOf(bar)) {
-            if (!action) {
-                menu->addSeparator();
-            } else if (!row->isShown(action)) {
-                menu->addAction(action);
-            }
-        }
-    });
-    more->setText(QCoreApplication::translate("PageToolBar", "Actions"));
-    more->setProperty("role", "action");
-    more->setPopupMode(QToolButton::InstantPopup);
-    more->setMenu(menu);
-    layout->addWidget(more);
     layout->addStretch();
 
     auto* top = new QToolBar(window);

@@ -48,6 +48,7 @@
 #include <QSortFilterProxyModel>
 #include <QStackedLayout>
 #include <QStyledItemDelegate>
+#include <QToolButton>
 #include <QUrl>
 #include <utility>
 
@@ -189,6 +190,42 @@ void PageContainer::createUI()
     m_layout->setColumnStretch(1, 4);
     m_layout->setContentsMargins(0, 0, 0, 0);
     setLayout(m_layout);
+}
+
+void PageContainer::useTabs()
+{
+    m_pageList->hide();
+    m_header->hide();
+
+    auto* tabs = new QWidget(this);
+    auto* row = new QHBoxLayout(tabs);
+    row->setContentsMargins(9, 9, 9, 0);
+    row->setSpacing(6);
+    int count = 0;
+    for (auto* page : m_model->pages()) {
+        if (!page->shouldDisplay()) {
+            continue;
+        }
+        auto* tab = new QToolButton(tabs);
+        tab->setProperty("role", "pageTab");
+        tab->setCheckable(true);
+        tab->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        tab->setIcon(page->icon());
+        tab->setIconSize({ 18, 18 });
+        tab->setText(" " + page->displayName());
+        tab->setChecked(page == m_currentPage);
+        connect(tab, &QToolButton::clicked, this, [this, tab, page] {
+            selectPage(page->id());
+            tab->setChecked(page == m_currentPage);
+        });
+        connect(this, &PageContainer::selectedPageChanged, tab,
+                [tab, page](const BasePage* /*previous*/, const BasePage* selected) { tab->setChecked(page == selected); });
+        row->addWidget(tab);
+        count++;
+    }
+    row->addStretch();
+    tabs->setVisible(count > 1);
+    m_layout->addWidget(tabs, 0, 0, 1, 2);
 }
 
 void PageContainer::retranslate()

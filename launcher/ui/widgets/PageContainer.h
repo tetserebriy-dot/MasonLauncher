@@ -91,6 +91,8 @@ class PageContainer : public QWidget, public BasePageContainer {
     void changeEvent(QEvent*) override;
 
     void hidePageList() { m_pageList->hide(); }
+    /// Show pages as tabs at the top instead of the list at the side. A single page needs no tabs.
+    void useTabs();
 
    private:
     void createUI();

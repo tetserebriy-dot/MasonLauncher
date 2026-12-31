@@ -35,6 +35,14 @@ ThemeActions::ThemeActions(QWidget* parent)
     m_sounds->setChecked(APPLICATION->settings()->get("ThemeSounds").toBool());
     connect(m_sounds, &QCheckBox::toggled, this, [](bool on) { APPLICATION->settings()->set("ThemeSounds", on); });
 
+    auto* frame = new QCheckBox(tr("Window frame of the theme"));
+    frame->setToolTip(tr("Takes effect after a restart"));
+    frame->setChecked(APPLICATION->settings()->get("ThemedWindowFrame").toBool());
+    connect(frame, &QCheckBox::toggled, this, [frame](bool on) {
+        APPLICATION->settings()->set("ThemedWindowFrame", on);
+        frame->setText(tr("Window frame of the theme") + " (" + tr("after a restart") + ")");
+    });
+
     m_problems->setProperty("role", "notice");
     m_problems->setWordWrap(true);
     m_problems->setTextFormat(Qt::PlainText);
@@ -44,6 +52,10 @@ ThemeActions::ThemeActions(QWidget* parent)
     row->addWidget(create);
     row->addSpacing(8);
     row->addWidget(m_sounds);
+    row->addWidget(frame);
+#ifndef Q_OS_WIN
+    frame->hide();  // other systems resize windows only by their own frame
+#endif
     row->addStretch(1);
 
     auto* layout = new QVBoxLayout(this);

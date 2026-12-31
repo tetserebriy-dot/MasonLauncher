@@ -274,6 +274,18 @@
         <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
         <translation>Зображення (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
     </message>
+    <message>
+        <source>Window frame of the theme</source>
+        <translation>Рамка вікна в стилі теми</translation>
+    </message>
+    <message>
+        <source>Takes effect after a restart</source>
+        <translation>Зміниться після перезапуску лаунчера</translation>
+    </message>
+    <message>
+        <source>after a restart</source>
+        <translation>після перезапуску</translation>
+    </message>
 </context>
 <context>
     <name>ThemeFiles</name>

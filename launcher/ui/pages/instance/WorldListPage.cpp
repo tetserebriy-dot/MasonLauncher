@@ -329,7 +329,7 @@ void WorldListPage::on_actionData_Packs_triggered()
 
     dialog->resize(static_cast<int>(std::max(0.5 * window()->width(), 400.0)),
                    static_cast<int>(std::max(0.75 * window()->height(), 400.0)));
-    dialog->restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("DataPackDownloadGeometry").toByteArray()));
+    dialog->restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("DataPackDownloadWindow").toByteArray()));
 
     GenericPageProvider provider(dialog->windowTitle());
 
@@ -359,7 +359,7 @@ void WorldListPage::on_actionData_Packs_triggered()
     dialog->setAttribute(Qt::WA_DeleteOnClose);
 
     connect(dialog, &QDialog::finished, this,
-            [dialog] { APPLICATION->settings()->set("DataPackDownloadGeometry", dialog->saveGeometry().toBase64()); });
+            [dialog] { APPLICATION->settings()->set("DataPackDownloadWindow", dialog->saveGeometry().toBase64()); });
 
     dialog->open();
 }

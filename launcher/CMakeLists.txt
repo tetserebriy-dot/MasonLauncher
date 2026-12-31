@@ -888,6 +888,8 @@ SET(LAUNCHER_SOURCES
     ui/mason/ThemeFiles.cpp
     ui/mason/ThemeFiles.h
     ui/mason/VersionBar.cpp
+    ui/mason/WindowFrame.cpp
+    ui/mason/WindowFrame.h
     ui/mason/VersionBar.h
     ui/MainWindow.cpp
     ui/InstanceWindow.h
@@ -1427,8 +1429,8 @@ endif()
 
 target_link_libraries(${Launcher_Name} Launcher_logic)
 if(WIN32)
-    # sounds of themes
-    target_link_libraries(Launcher_logic winmm)
+    # sounds of themes and frames of windows
+    target_link_libraries(Launcher_logic winmm dwmapi shell32)
 endif()
 
 if(DEFINED Launcher_APP_BINARY_NAME)

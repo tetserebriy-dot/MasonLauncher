@@ -21,15 +21,15 @@
 #include <QApplication>
 #include <QDir>
 #include <QDirListing>
-#include <QIcon>
-#include <QFile>
 #include <QEvent>
+#include <QFile>
 #include <QFontDatabase>
+#include <QIcon>
 #include <QImageReader>
-#include <QTimer>
-#include <utility>
 #include <QStyle>
 #include <QStyleFactory>
+#include <QTimer>
+#include <utility>
 #include "Result.h"
 #include "ui/themes/BrightTheme.h"
 #include "ui/themes/CatPack.h"
@@ -37,8 +37,8 @@
 #include "ui/themes/DarkTheme.h"
 #include "ui/themes/FreesmLightTheme.h"
 #include "ui/themes/FreesmTheme.h"
-#include "ui/themes/MasonTheme.h"
 #include "ui/themes/GruvboxTheme.h"
+#include "ui/themes/MasonTheme.h"
 #include "ui/themes/SystemTheme.h"
 
 #include "Application.h"
@@ -370,20 +370,50 @@ void ThemeManager::applyThemeFont(ITheme* theme)
     }
 }
 
+namespace {
+/// Windows gives own fonts to these, and smooth letters with colored edges come with them
+bool hasSystemFont(const QWidget* widget)
+{
+    return widget->inherits("QAbstractItemView") || widget->inherits("QMenu") || widget->inherits("QMenuBar");
+}
+
+/// Only the way of drawing, the family and the size are set by the style sheet
+void setSharpFont(QWidget* widget, const QFont& font)
+{
+    constexpr auto mark = "sharpFont";
+    const bool sharp = font.styleStrategy() == QFont::NoAntialias;
+    if (sharp == widget->property(mark).toBool()) {
+        return;
+    }
+    widget->setProperty(mark, sharp);
+    QFont own;
+    if (sharp) {
+        own.setStyleStrategy(QFont::NoAntialias);
+        own.setHintingPreference(QFont::PreferNoHinting);
+    }
+    widget->setFont(own);
+}
+}  // namespace
+
 void ThemeManager::setWidgetFonts()
 {
     QApplication::setFont(m_font);
-    if (m_skin.font().path.isEmpty()) {
-        return;
-    }
-    // Windows has its own fonts for these, they win over the common one
-    for (const auto* widget : { "QAbstractItemView", "QHeaderView", "QMenu", "QMenuBar", "QMessageBox", "QTipLabel", "QToolButton", "QStatusBar" }) {
-        QApplication::setFont(m_font, widget);
+    const auto widgets = QApplication::allWidgets();
+    for (auto* widget : widgets) {
+        if (hasSystemFont(widget)) {
+            setSharpFont(widget, m_font);
+        }
     }
 }
 
 bool ThemeManager::eventFilter(QObject* watched, QEvent* event)
 {
+    if (event->type() == QEvent::Polish && watched->isWidgetType()) {
+        auto* widget = static_cast<QWidget*>(watched);
+        if (hasSystemFont(widget)) {
+            setSharpFont(widget, m_font);
+        }
+    }
     // the system fonts are set again when Windows or the title bar changes its look
     if (event->type() == QEvent::ThemeChange && !m_skin.font().path.isEmpty() && !m_fontUpdatePending) {
         m_fontUpdatePending = true;
@@ -405,7 +435,7 @@ void ThemeManager::applyCurrentlySelectedTheme(bool initial)
         applicationTheme = m_defaultStyle;
     } else if (!isValidApplicationTheme(applicationTheme)) {
         themeWarningLog() << "Theme" << applicationTheme << "is gone, using the default one";
-        applicationTheme = "mason";
+        applicationTheme = "mason-pixel-moss";
     }
     setApplicationTheme(applicationTheme, initial);
     themeDebugLog() << "<> Application theme set.";

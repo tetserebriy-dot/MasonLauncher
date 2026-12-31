@@ -171,6 +171,7 @@ QWidget* InstancePanel::createBanner()
     m_icon->setIconSize({ 64, 64 });
     m_name->setObjectName("instanceName");
     m_name->setTextFormat(Qt::PlainText);
+    m_name->setForegroundRole(QPalette::ButtonText);
     m_name->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
     m_played->setObjectName("instanceStatus");
 
@@ -237,6 +238,7 @@ QWidget* InstancePanel::createNavigation()
 
         entry->count = new QLabel(entry->tab);
         entry->count->setProperty("role", "count");
+        entry->count->setForegroundRole(QPalette::ButtonText);
         entry->count->setAttribute(Qt::WA_TransparentForMouseEvents);
         auto* inside = new QHBoxLayout(entry->tab);
         inside->setContentsMargins(0, 0, 10, 0);
