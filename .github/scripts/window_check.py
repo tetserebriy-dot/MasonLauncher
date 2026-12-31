@@ -50,8 +50,10 @@ def make_data(folder):
     (instance / "minecraft").mkdir(parents=True)
     (instance / "instance.cfg").write_text(
         "[General]\nConfigVersion=1.3\nInstanceType=OneSix\niconKey=default\nname=Test\n", encoding="utf-8")
-    components = [{"uid": "net.minecraft", "version": "1.21.1", "important": True},
-                  {"uid": "net.fabricmc.fabric-loader", "version": "0.16.0"}]
+    components = [{"uid": "net.minecraft", "version": "1.21.1", "cachedName": "Minecraft", "cachedVersion": "1.21.1",
+                   "important": True},
+                  {"uid": "net.fabricmc.fabric-loader", "version": "0.16.0", "cachedName": "Fabric Loader",
+                   "cachedVersion": "0.16.0"}]
     (instance / "mmc-pack.json").write_text(json.dumps({"components": components, "formatVersion": 1}), encoding="utf-8")
 
 
