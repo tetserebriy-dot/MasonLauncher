@@ -53,10 +53,15 @@ class ThemeSkin {
     const Font& font() const { return m_font; }
     /// Font of the Play button
     const Font& playFont() const { return m_playFont; }
+    /// Picture behind the whole window. Density is how much the areas of the window cover it, in percent.
+    void setBackground(const QPixmap& picture, int density);
+    const QPixmap& background() const { return m_background; }
+    /// Color of a big area, it is transparent when there is a background
+    QColor areaColor(const QString& name) const;
     const QStringList& problems() const { return m_problems; }
 
     /// Replace @name with colors and add rules for pictures of buttons
-    QString styleSheet(QString qss, const QString& playFontFamily = {}) const;
+    QString styleSheet(QString qss, const QString& fontFamily, const QString& playFontFamily) const;
 
    private:
     void readColors(const QJsonObject& colors);
@@ -69,6 +74,8 @@ class ThemeSkin {
     QHash<QString, QString> m_sounds;
     Font m_font;
     Font m_playFont;
+    QPixmap m_background;
+    int m_density = 100;
     int m_cardRadius = 8;
     QStringList m_problems;
 };

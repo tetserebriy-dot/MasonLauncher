@@ -9,6 +9,7 @@
 #include <QLabel>
 #include <QLocale>
 #include <QMenu>
+#include <QPainter>
 #include <QStackedLayout>
 #include <QStackedWidget>
 #include <QStyle>
@@ -37,10 +38,11 @@
 #include "ui/pages/instance/TexturePackPage.h"
 #include "ui/pages/instance/VersionPage.h"
 #include "ui/pages/instance/WorldListPage.h"
+#include "ui/themes/ThemeManager.h"
 
 namespace {
 constexpr int c_maxContentWidth = 1320;
-constexpr int c_navigationWidth = 196;
+constexpr int c_navigationWidth = 204;
 constexpr int c_margin = 20;
 /// The gap between the icon and the text of a button can not be set
 const QString c_iconGap = QStringLiteral("  ");
@@ -261,17 +263,17 @@ void InstancePanel::createLayout()
     cardLayout->setContentsMargins(14, 14, 14, 12);
     cardLayout->addWidget(m_pages);
 
-    auto* right = new QVBoxLayout;
-    right->setSpacing(10);
-    right->addWidget(m_versions->notice());
-    right->addWidget(card, 1);
+    auto* left = new QVBoxLayout;
+    left->setSpacing(10);
+    left->addWidget(m_versions->notice());
+    left->addWidget(card, 1);
 
     auto* content = new QWidget;
     auto* body = new QHBoxLayout(content);
     body->setContentsMargins(c_margin, c_margin, c_margin, c_margin);
     body->setSpacing(c_margin);
+    body->addLayout(left, 1);
     body->addWidget(navigation);
-    body->addLayout(right, 1);
 
     auto* page = new QWidget;
     auto* rows = new QVBoxLayout(page);
@@ -554,5 +556,8 @@ void InstancePanel::refresh()
 
 void InstancePanel::paintEvent(QPaintEvent* /*event*/)
 {
+    if (const auto& skin = APPLICATION->themeManager()->skin(); !skin.background().isNull()) {
+        QPainter(this).fillRect(rect(), skin.areaColor("window"));
+    }
     SkinFrame::paintBackground(this, "panel");
 }

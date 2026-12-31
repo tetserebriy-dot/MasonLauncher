@@ -44,7 +44,9 @@
 void ITheme::apply(bool)
 {
     APPLICATION->setStyleSheet(QString());
-    QApplication::setStyle(new HintOverrideProxyStyle(QStyleFactory::create(qtTheme())));
+    auto* style = new HintOverrideProxyStyle(QStyleFactory::create(qtTheme()));
+    style->setTextShadow(skin().color("textShadow"));
+    QApplication::setStyle(style);
     QApplication::setPalette(colorScheme());
     // pictures are looked up while the style sheet is applied, and different themes have files with the same names
     QDir::setSearchPaths("theme", searchPaths());

@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QFrame>
+#include <QPixmap>
 #include <QWidget>
 
 /// Widget with a picture of the theme behind the content
@@ -34,4 +35,9 @@ class SkinFrame : public QWidget {
 
    private:
     void updateMargins();
+    void paintWindowBackground(QPainter& painter);
+
+    /// Picture behind the window, scaled to its size
+    QPixmap m_scaled;
+    qint64 m_scaledFrom = 0;
 };

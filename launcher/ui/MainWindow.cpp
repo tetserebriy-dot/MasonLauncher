@@ -1611,7 +1611,7 @@ void MainWindow::closeEvent(QCloseEvent* event)
     }
     // Save the window state and geometry.
     APPLICATION->settings()->set("MainWindowSplitter", QString::fromUtf8(m_splitter->saveState().toBase64()));
-    APPLICATION->settings()->set("MainWindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    APPLICATION->settings()->set("WindowGeometry", QString::fromUtf8(saveGeometry().toBase64()));
     event->accept();
     emit isClosing();
 }
@@ -1724,6 +1724,8 @@ void MainWindow::createMasonLayout()
     m_splitter->setSizes({ InstanceSidebar::DefaultWidth, width() });
     m_splitter->restoreState(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowSplitter").toString().toUtf8()));
     ui->horizontalLayout->addWidget(new SkinFrame(m_splitter, this));
+    setMinimumSize(980, 640);
+    resize(1180, 760);
 
     // shortcuts of actions do not work while their menus and toolbars are hidden
     for (QAction* action : findChildren<QAction*>()) {

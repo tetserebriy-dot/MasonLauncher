@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include <QColor>
 #include <QProxyStyle>
 #include <iostream>
 
@@ -31,4 +32,17 @@ class HintOverrideProxyStyle : public QProxyStyle {
                   const QStyleOption* option = nullptr,
                   const QWidget* widget = nullptr,
                   QStyleHintReturn* returnData = nullptr) const override;
+
+    /// Text of buttons can have a shadow, its color is set by the theme
+    void drawItemText(QPainter* painter,
+                      const QRect& rect,
+                      int flags,
+                      const QPalette& palette,
+                      bool enabled,
+                      const QString& text,
+                      QPalette::ColorRole textRole = QPalette::NoRole) const override;
+    void setTextShadow(const QColor& color) { m_textShadow = color; }
+
+   private:
+    QColor m_textShadow = Qt::transparent;
 };

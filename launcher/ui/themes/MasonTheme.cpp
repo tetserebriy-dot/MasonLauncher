@@ -5,9 +5,11 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonObject>
+#include <QTemporaryDir>
 
 #include "FileSystem.h"
 #include "Json.h"
+#include "ui/mason/PixelTiles.h"
 
 namespace {
 const QString c_pixel = QStringLiteral("mason-pixel");
@@ -39,7 +41,7 @@ QJsonObject withPixelBase(QJsonObject root, const QString& pixelFolder)
         colors[it.key()] = it.value();
     }
     root["colors"] = colors;
-    for (const auto* key : { "font", "playFont", "cardRadius" }) {
+    for (const auto* key : { "font", "playFont", "cardRadius", "tiles" }) {
         if (!root.contains(QLatin1String(key))) {
             root[QLatin1String(key)] = base->value(QLatin1String(key));
         }
@@ -70,8 +72,11 @@ MasonTheme::MasonTheme(const QFileInfo& themeJson)
         const QString pixel = ":/mason/" + c_pixel;
         m_resources << pixel + "/resources";
         m_extraStyle = readStyle(pixel);
-        m_skin = ThemeSkin::fromJson(withPixelBase(*root, pixel), m_resources);
+        const auto complete = withPixelBase(*root, pixel);
+        m_tiles = complete["tiles"].toBool();
+        m_skin = ThemeSkin::fromJson(complete, m_resources);
     } else {
+        m_tiles = root->value("tiles").toBool();
         m_skin = ThemeSkin::fromJson(*root, m_resources);
     }
     m_extraStyle += readStyle(m_folder);
@@ -119,11 +124,21 @@ QString MasonTheme::appStyleSheet()
         qWarning() << "Mason theme style is missing:" << file.errorString();
         return {};
     }
-    return m_skin.styleSheet(QString::fromUtf8(file.readAll()) + "\n" + m_extraStyle, m_playFontFamily);
+    return m_skin.styleSheet(QString::fromUtf8(file.readAll()) + "\n" + m_extraStyle, m_fontFamily, m_playFontFamily);
 }
 
 QStringList MasonTheme::searchPaths()
 {
     // a theme can replace any of the built-in small pictures, for example arrow-down.svg
-    return m_resources + QStringList{ ":/mason" };
+    QStringList paths = m_resources;
+    if (m_tiles) {
+        // lives until the exit: themes are created again on every reload, but the style still needs the files
+        static const QTemporaryDir s_folder;
+        const QString folder = s_folder.filePath(QString::number(qHash(m_id)));
+        if (QDir().mkpath(folder)) {
+            writePixelTiles(m_skin, folder);
+            paths << folder;
+        }
+    }
+    return paths << ":/mason";
 }

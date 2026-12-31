@@ -18,6 +18,8 @@
 
 #include "HintOverrideProxyStyle.h"
 
+#include <QPainter>
+
 HintOverrideProxyStyle::HintOverrideProxyStyle(QStyle* style) : QProxyStyle(style)
 {
     setObjectName(baseStyle()->objectName());
@@ -43,4 +45,23 @@ int HintOverrideProxyStyle::styleHint(QStyle::StyleHint hint,
         return 0;
 
     return QProxyStyle::styleHint(hint, option, widget, returnData);
+}
+
+void HintOverrideProxyStyle::drawItemText(QPainter* painter,
+                                          const QRect& rect,
+                                          int flags,
+                                          const QPalette& palette,
+                                          bool enabled,
+                                          const QString& text,
+                                          QPalette::ColorRole textRole) const
+{
+    if (enabled && textRole == QPalette::ButtonText && m_textShadow.alpha() > 0) {
+        // one point of the pixel font
+        const int offset = painter->fontInfo().pixelSize() >= 16 ? 2 : 1;
+        painter->save();
+        painter->setPen(m_textShadow);
+        QProxyStyle::drawItemText(painter, rect.translated(offset, offset), flags, palette, enabled, text, QPalette::NoRole);
+        painter->restore();
+    }
+    QProxyStyle::drawItemText(painter, rect, flags, palette, enabled, text, textRole);
 }

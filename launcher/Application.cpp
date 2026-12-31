@@ -708,6 +708,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("Snow", false);
         m_settings->registerSetting("ThemeSounds", true);
         m_settings->registerSetting("BackupWorlds", true);
+        m_settings->registerSetting("BackgroundImage", "");
+        m_settings->registerSetting("BackgroundDensity", 70);
         m_settings->registerSetting("StartupAccount", "");
         m_settings->registerSetting("ShowProgressDetails", false);
         ProgressDialog::rememberDetails(m_settings->get("ShowProgressDetails").toBool(),
@@ -899,7 +901,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         // Window state and geometry
         m_settings->registerSetting("MainWindowSplitter", "");
-        m_settings->registerSetting("MainWindowGeometry", "");
+        // another name, so that windows saved for the old narrow layout start with the new size
+        m_settings->registerSetting("WindowGeometry", "");
 
         m_settings->registerSetting("ConsoleWindowState", "");
         m_settings->registerSetting("ConsoleWindowGeometry", "");
@@ -1795,7 +1798,7 @@ MainWindow* Application::showMainWindow(bool minimized)
         m_mainWindow->activateWindow();
     } else {
         m_mainWindow = new MainWindow();
-        m_mainWindow->restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowGeometry").toString().toUtf8()));
+        m_mainWindow->restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("WindowGeometry").toString().toUtf8()));
 
         if (minimized) {
             m_mainWindow->showMinimized();

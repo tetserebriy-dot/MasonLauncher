@@ -3,6 +3,7 @@
     "base": "mason-pixel",
     "widgets": "Fusion",
     "colors": {
+        "textShadow": "#a0100a06",
         "window": "#2a1d16",
         "sidebar": "#1f1510",
         "banner": "#2c4424",

@@ -3,11 +3,13 @@
 
 #include <QCheckBox>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSlider>
 #include <QVBoxLayout>
 
 #include "Application.h"
@@ -16,7 +18,13 @@
 #include "settings/SettingsObject.h"
 #include "ui/themes/ThemeManager.h"
 
-ThemeActions::ThemeActions(QWidget* parent) : QWidget(parent), m_sounds(new QCheckBox), m_problems(new QLabel)
+ThemeActions::ThemeActions(QWidget* parent)
+    : QWidget(parent)
+    , m_sounds(new QCheckBox)
+    , m_problems(new QLabel)
+    , m_backgroundName(new QLabel)
+    , m_removeBackground(new QPushButton)
+    , m_density(new QSlider(Qt::Horizontal))
 {
     auto* install = new QPushButton(tr("Install from file..."));
     connect(install, &QPushButton::clicked, this, &ThemeActions::installTheme);
@@ -41,12 +49,68 @@ ThemeActions::ThemeActions(QWidget* parent) : QWidget(parent), m_sounds(new QChe
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addLayout(row);
+    layout->addLayout(createBackgroundRow());
     layout->addWidget(m_problems);
+    showProblems();
+}
+
+QLayout* ThemeActions::createBackgroundRow()
+{
+    auto* choose = new QPushButton(tr("Background picture..."));
+    connect(choose, &QPushButton::clicked, this, &ThemeActions::chooseBackground);
+    m_removeBackground->setText(tr("Remove"));
+    connect(m_removeBackground, &QPushButton::clicked, this, [this] { setBackground({}); });
+
+    m_backgroundName->setTextFormat(Qt::PlainText);
+    m_backgroundName->setProperty("role", "hint");
+    // a long name must not widen the window
+    m_backgroundName->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+
+    m_density->setRange(20, 95);
+    m_density->setFixedWidth(140);
+    m_density->setValue(APPLICATION->settings()->get("BackgroundDensity").toInt());
+    const auto applyDensity = [this] {
+        if (!m_density->isSliderDown()) {
+            APPLICATION->settings()->set("BackgroundDensity", m_density->value());
+            APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+        }
+    };
+    // applying is slow, so only when the slider is released
+    connect(m_density, &QSlider::valueChanged, this, applyDensity);
+    connect(m_density, &QSlider::sliderReleased, this, applyDensity);
+
+    auto* row = new QHBoxLayout;
+    row->addWidget(choose);
+    row->addWidget(m_removeBackground);
+    row->addWidget(m_backgroundName, 1);
+    row->addWidget(new QLabel(tr("Menu density:")));
+    row->addWidget(m_density);
+    return row;
+}
+
+void ThemeActions::chooseBackground()
+{
+    const QString file =
+        QFileDialog::getOpenFileName(this, tr("Background picture"), APPLICATION->settings()->get("BackgroundImage").toString(),
+                                     tr("Pictures (*.png *.jpg *.jpeg *.webp *.bmp)"));
+    if (!file.isEmpty()) {
+        setBackground(file);
+    }
+}
+
+void ThemeActions::setBackground(const QString& file)
+{
+    APPLICATION->settings()->set("BackgroundImage", file);
+    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
     showProblems();
 }
 
 void ThemeActions::showProblems()
 {
+    const QString background = APPLICATION->settings()->get("BackgroundImage").toString();
+    m_backgroundName->setText(QFileInfo(background).fileName());
+    m_backgroundName->setToolTip(background);
+    m_removeBackground->setVisible(!background.isEmpty());
     const auto problems = APPLICATION->themeManager()->skin().problems();
     m_problems->setText(problems.join('\n'));
     m_problems->setVisible(!problems.isEmpty());

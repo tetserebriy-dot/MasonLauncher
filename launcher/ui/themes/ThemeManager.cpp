@@ -291,8 +291,12 @@ void ThemeManager::setApplicationTheme(const QString& name, bool initial)
     if (themeIter != m_themes.end()) {
         auto& theme = themeIter->second;
         themeDebugLog() << "applying theme" << theme->name();
+        const bool ownBackground = applyBackground(theme.get());
         // widgets ask for it as soon as the style is changed
         m_skin = theme->skin();
+        if (!ownBackground) {
+            m_skin.addProblem(QObject::tr("The background picture could not be shown"));
+        }
         applyThemeFont(theme.get());
         theme->apply(initial);
         setTitlebarColorOfAllWindowsOnMac(qApp->palette().window().color());
@@ -301,6 +305,29 @@ void ThemeManager::setApplicationTheme(const QString& name, bool initial)
     } else {
         themeWarningLog() << "Tried to set invalid theme:" << name;
     }
+}
+
+bool ThemeManager::applyBackground(ITheme* theme)
+{
+    constexpr int maxSide = 3840;
+    QPixmap picture = theme->skin().picture("background").pixmap;
+    const QString file = APPLICATION->settings()->get("BackgroundImage").toString();
+    bool shown = true;
+    if (!file.isEmpty()) {
+        QImageReader reader(file);
+        reader.setAutoTransform(true);
+        if (const QSize size = reader.size(); qMax(size.width(), size.height()) > maxSide) {
+            reader.setScaledSize(size.scaled(maxSide, maxSide, Qt::KeepAspectRatio));
+        }
+        const QImage image = reader.read();
+        shown = !image.isNull();
+        if (shown) {
+            picture = QPixmap::fromImage(image);
+        }
+    }
+    theme->setBackground(picture, APPLICATION->settings()->get("BackgroundDensity").toInt());
+    // themes that are not made for this window have nothing to draw it with
+    return shown && (picture.isNull() || !theme->skin().background().isNull());
 }
 
 QString ThemeManager::loadFont(const ThemeSkin::Font& font)
@@ -325,7 +352,8 @@ void ThemeManager::applyThemeFont(ITheme* theme)
     const auto previous = std::exchange(m_themeFonts, {});
 
     m_font = m_defaultFont;
-    if (const QString family = loadFont(m_skin.font()); !family.isEmpty()) {
+    const QString family = loadFont(m_skin.font());
+    if (!family.isEmpty()) {
         m_font = QFont(family);
         m_font.setPixelSize(m_skin.font().size);
         // pixels of the letters are uneven with 125% or 150% scale of the screen, smoothing hides it
@@ -335,7 +363,7 @@ void ThemeManager::applyThemeFont(ITheme* theme)
             m_font.setHintingPreference(QFont::PreferNoHinting);
         }
     }
-    theme->setPlayFontFamily(loadFont(m_skin.playFont()));
+    theme->setFontFamilies(family, loadFont(m_skin.playFont()));
     setWidgetFonts();
     for (const int id : previous) {
         QFontDatabase::removeApplicationFont(id);

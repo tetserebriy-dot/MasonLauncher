@@ -27,7 +27,12 @@ class MasonTheme : public FusionTheme {
     QColor fadeColor() override { return m_skin.color("window"); }
     QStringList searchPaths() override;
     ThemeSkin skin() override { return m_skin; }
-    void setPlayFontFamily(const QString& family) override { m_playFontFamily = family; }
+    void setFontFamilies(const QString& text, const QString& playButton) override
+    {
+        m_fontFamily = text;
+        m_playFontFamily = playButton;
+    }
+    void setBackground(const QPixmap& picture, int density) override { m_skin.setBackground(picture, density); }
 
    private:
     QString m_id = "mason";
@@ -35,7 +40,9 @@ class MasonTheme : public FusionTheme {
     QString m_tooltip;
     QString m_folder;
     QStringList m_resources;
+    QString m_fontFamily;
     QString m_playFontFamily;
+    bool m_tiles = false;
     QString m_extraStyle;
     ThemeSkin m_skin;
 };

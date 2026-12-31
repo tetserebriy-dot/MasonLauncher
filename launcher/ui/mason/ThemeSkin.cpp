@@ -27,15 +27,16 @@ const QHash<QString, QColor>& defaultColors()
         { "scrollBar", "#3d4449" },    { "scrollBarHover", "#596167" }, { "stop", "#ef9a86" },         { "stopHover", "#f5ab99" },
         { "stopText", "#2a0f08" },     { "banner", "#262b2f" },         { "card", "#1f2224" },         { "controlLight", "#3d454a" },
         { "controlDark", "#17191b" },  { "accentLight", "#b4e588" },    { "accentDark", "#55852f" },   { "stopLight", "#f8bfb0" },
-        { "stopDark", "#8f4836" },     { "disabled", "#24282b" },       { "disabledText", "#6b7479" }, { "notice", "#e3c878" },
-        { "error", "#ffa08c" },        { "link", "#a5dc72" },
+        { "stopDark", "#8f4836" },     { "disabled", "#24282b" },       { "disabledText", "#6b7479" }, { "textShadow", QColor(0, 0, 0, 0) },
+        { "notice", "#e3c878" },       { "error", "#ffa08c" },          { "link", "#a5dc72" },
     };
     return colors;
 }
 
 const QStringList& pictureNames()
 {
-    static const QStringList names{ "top", "frame", "badge", "sidebar", "panel", "banner", "play", "playHover", "playPressed", "stop" };
+    static const QStringList names{ "top",    "frame", "badge",     "background",  "sidebar", "panel",
+                                    "banner", "play",  "playHover", "playPressed", "stop" };
     return names;
 }
 
@@ -292,15 +293,44 @@ void ThemeSkin::readSounds(const QJsonObject& sounds, const QStringList& folders
     }
 }
 
-QString ThemeSkin::styleSheet(QString qss, const QString& playFontFamily) const
+void ThemeSkin::setBackground(const QPixmap& picture, int density)
+{
+    m_background = picture;
+    m_density = qBound(0, density, 100);
+}
+
+QColor ThemeSkin::areaColor(const QString& name) const
+{
+    QColor color = this->color(name);
+    if (!m_background.isNull()) {
+        // the banner and the card lie on the window, together they must not hide the picture
+        const bool inner = name == "banner" || name == "card";
+        color.setAlphaF(color.alphaF() * m_density / (inner ? 200.F : 100.F));
+    }
+    return color;
+}
+
+QString ThemeSkin::styleSheet(QString qss, const QString& fontFamily, const QString& playFontFamily) const
 {
     static const QRegularExpression s_name("@([a-zA-Z]+)");
     QString result;
+    if (!fontFamily.isEmpty()) {
+        // Windows gives its own fonts to these widgets, a rule is stronger
+        result += QString("QHeaderView, QAbstractItemView, QMenu, QMenuBar, QToolTip { font-family: \"%1\"; font-size: %2px; }\n")
+                      .arg(fontFamily)
+                      .arg(m_font.size);
+    }
     qsizetype last = 0;
     for (auto it = s_name.globalMatch(qss); it.hasNext();) {
         const auto match = it.next();
         result += QStringView(qss).mid(last, match.capturedStart() - last);
-        const auto color = m_colors.constFind(match.captured(1));
+        const QString name = match.captured(1);
+        if (name.endsWith("Area")) {
+            result += areaColor(name.chopped(4)).name(QColor::HexArgb);
+            last = match.capturedEnd();
+            continue;
+        }
+        const auto color = m_colors.constFind(name);
         result += color == m_colors.constEnd() ? match.captured() : color->name(QColor::HexArgb);
         last = match.capturedEnd();
     }
@@ -323,9 +353,6 @@ QString ThemeSkin::styleSheet(QString qss, const QString& playFontFamily) const
         const auto& stop = m_pictures.contains("stop") ? m_pictures["stop"] : m_pictures["play"];
         result += buttonRule("#launchButton[running=\"true\"]", stop);
         result += buttonRule("#launchButton[running=\"true\"]:hover", stop);
-    }
-    if (m_pictures.contains("sidebar")) {
-        result += "#instanceSidebar QAbstractItemView { background: transparent; }\n";
     }
     return result;
 }

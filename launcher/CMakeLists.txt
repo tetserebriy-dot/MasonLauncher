@@ -873,6 +873,8 @@ SET(LAUNCHER_SOURCES
     ui/mason/LoaderNames.h
     ui/mason/PageToolBar.cpp
     ui/mason/PageToolBar.h
+    ui/mason/PixelTiles.cpp
+    ui/mason/PixelTiles.h
     ui/mason/ThemeSkin.cpp
     ui/mason/ThemeSkin.h
     ui/mason/SkinFrame.cpp

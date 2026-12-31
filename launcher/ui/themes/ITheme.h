@@ -66,7 +66,10 @@ class ITheme {
     virtual LogColors logColorScheme() { return defaultLogColors(colorScheme()); }
     virtual QStringList searchPaths() { return {}; }
     virtual ThemeSkin skin() { return {}; }
-    virtual void setPlayFontFamily(const QString& /*family*/) {}
+    /// Names of the loaded fonts of the skin, empty if it has none
+    virtual void setFontFamilies(const QString& /*text*/, const QString& /*playButton*/) {}
+    /// Picture behind the main window, null to remove it
+    virtual void setBackground(const QPixmap& /*picture*/, int /*density*/) {}
 
     static QPalette fadeInactive(QPalette in, qreal bias, QColor color);
     static LogColors defaultLogColors(const QPalette& palette);

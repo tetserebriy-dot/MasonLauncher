@@ -3,27 +3,32 @@ QWidget { font-weight: normal; }
 #instanceName { font-size: 24px; font-weight: normal; }
 QToolButton, QPushButton, QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit, QTextEdit, QTextBrowser, QComboBox, QListView::item, QMenu::item, QProgressBar, QProgressBar::chunk, QScrollBar::handle, #folderButton, QToolButton::menu-button, QToolButton[role="mainAction"], QCheckBox::indicator, QAbstractItemView::indicator, QGroupBox::indicator, QRadioButton::indicator { border-radius: 0; }
 
-QPushButton, QToolButton[role="mainAction"], QComboBox { background: @control; border: 2px solid; border-color: @controlLight @controlDark @controlDark @controlLight; }
-QPushButton { padding: 5px 12px; }
-QToolButton[role="mainAction"] { padding: 5px 10px; }
-QComboBox { padding: 3px 6px; }
-QPushButton:hover, QToolButton[role="mainAction"]:hover, QComboBox:hover { background: @controlHover; border-color: @controlLight @controlDark @controlDark @controlLight; }
-QPushButton:pressed, QToolButton[role="mainAction"]:pressed, QComboBox:on { background: @selected; border-color: @controlDark @controlLight @controlLight @controlDark; }
-QPushButton:disabled, QComboBox:disabled { background: @disabled; color: @disabledText; border-color: @controlDark; }
-QPushButton:default { background: @accent; color: @accentText; border-color: @accentLight @accentDark @accentDark @accentLight; }
-QPushButton:default:hover { background: @accentHover; }
-QPushButton:default:pressed { background: @accentPressed; border-color: @accentDark @accentLight @accentLight @accentDark; }
+/* плитки рисует ui/mason/PixelTiles.cpp из цветов темы: контур, светлый и тёмный край, шум */
+QPushButton, QToolButton[role="mainAction"], QComboBox, QToolButton[role="nav"] { background: transparent; border-image: url("theme:tile-control.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; color: @text; }
+QPushButton:hover, QToolButton[role="mainAction"]:hover, QComboBox:hover, QToolButton[role="nav"]:hover { background: transparent; border-image: url("theme:tile-control-hover.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; }
+QPushButton:pressed, QToolButton[role="mainAction"]:pressed, QToolButton[role="nav"]:pressed, QComboBox:on { background: transparent; border-image: url("theme:tile-control-pressed.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; }
+QPushButton:disabled, QToolButton[role="mainAction"]:disabled, QComboBox:disabled, QToolButton[role="nav"]:disabled { background: transparent; border-image: url("theme:tile-control-disabled.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; color: @disabledText; }
+QPushButton { padding: 2px 10px; min-height: 18px; }
+QToolButton[role="mainAction"] { padding: 3px 8px; }
+QComboBox { padding: 0 4px; }
 
-#launchButton, #launchButton[popupMode="1"] { border-radius: 0; border: 2px solid; border-color: @accentLight @accentDark @accentDark @accentLight; font-weight: normal; }
-#launchButton:pressed { background: @accentPressed; border-color: @accentDark @accentLight @accentLight @accentDark; }
-#launchButton::menu-button { border-radius: 0; border-left: 2px solid @accentDark; }
-#launchButton[running="true"] { border-color: @stopLight @stopDark @stopDark @stopLight; }
-#launchButton:disabled { background: @disabled; color: @disabledText; border-color: @controlDark; }
+QPushButton:default, QToolButton[role="nav"]:checked { background: transparent; border-image: url("theme:tile-accent.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; color: @accentText; }
+QPushButton:default:hover, QToolButton[role="nav"]:checked:hover { background: transparent; border-image: url("theme:tile-accent-hover.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; }
+QPushButton:default:pressed { background: transparent; border-image: url("theme:tile-accent-pressed.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; }
+QToolButton[role="nav"] { padding: 3px 24px 3px 6px; }
+QLabel[role="count"] { color: @text; }
+
+#launchButton, #launchButton[popupMode="1"] { background: transparent; border-image: url("theme:tile-accent.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; border-radius: 0; font-weight: normal; }
+#launchButton:hover { background: transparent; border-image: url("theme:tile-accent-hover.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; }
+#launchButton:pressed { background: transparent; border-image: url("theme:tile-accent-pressed.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; }
+#launchButton::menu-button { border: none; border-left: 2px solid @accentDark; border-radius: 0; margin: 4px 4px 6px 0; }
+#launchButton[running="true"] { background: transparent; border-image: url("theme:tile-stop.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; }
+#launchButton[running="true"]:hover { background: transparent; border-image: url("theme:tile-stop-hover.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; }
+#launchButton:disabled { background: transparent; border-image: url("theme:tile-control-disabled.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; color: @disabledText; }
 
 QLineEdit, QSpinBox, QDoubleSpinBox, QPlainTextEdit, QTextEdit, QTextBrowser { background: @field; border: 2px solid; border-color: @controlDark @selected @selected @controlDark; padding: 4px 6px; }
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus { border-color: @focus; }
 
-QToolButton[role="nav"] { border-left-width: 4px; }
 #instanceBanner { border-bottom: 2px solid @controlDark; }
 #pageCard { border-radius: 0; border: 2px solid; border-color: @controlDark @selected @selected @controlDark; }
 QTabBar::tab { border-bottom-width: 4px; }

@@ -6,8 +6,8 @@
 QToolTip { background: @control; color: @text; border: 1px solid @border; padding: 4px 6px; }
 
 /* ---------- главное окно ---------- */
-#instanceSidebar, #instanceSidebar QAbstractItemView { background: @sidebar; }
-#mainSplitter::handle { background: @sidebar; }
+#instanceSidebar, #mainSplitter::handle { background: @sidebarArea; }
+#instanceSidebar QAbstractItemView { background: transparent; }
 #mainSplitter::handle:hover { background: @accent; }
 #instanceName { font-size: 22px; font-weight: 600; }
 QLabel[role="hint"] { color: @textMuted; }
@@ -26,9 +26,9 @@ QLabel[role="notice"] { color: @notice; padding-top: 6px; }
 #launchButton[running="true"] { background: @stop; color: @stopText; }
 #launchButton[running="true"]:hover { background: @stopHover; }
 
-#instanceBanner { background: @banner; }
+#instanceBanner { background: @bannerArea; }
 #instanceStatus { color: @textMuted; }
-#pageCard { background: @card; border-radius: 10px; }
+#pageCard { background: @cardArea; border-radius: 10px; }
 #accountButton { text-align: left; padding: 0 20px 0 6px; }
 
 /* ---------- кнопки ---------- */

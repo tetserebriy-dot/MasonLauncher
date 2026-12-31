@@ -82,6 +82,8 @@ class ThemeManager : public QObject {
     QList<int> m_themeFonts;
     bool m_fontUpdatePending = false;
 
+    /// False if the picture that the user has chosen is not visible
+    bool applyBackground(ITheme* theme);
     QString loadFont(const ThemeSkin::Font& font);
     void applyThemeFont(ITheme* theme);
     void setWidgetFonts();

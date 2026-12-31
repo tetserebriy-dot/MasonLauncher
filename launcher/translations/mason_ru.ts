@@ -254,6 +254,26 @@
         <source>Theme is not created</source>
         <translation>Тема не создана</translation>
     </message>
+    <message>
+        <source>Background picture...</source>
+        <translation>Фоновая картинка...</translation>
+    </message>
+    <message>
+        <source>Background picture</source>
+        <translation>Фоновая картинка</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Убрать</translation>
+    </message>
+    <message>
+        <source>Menu density:</source>
+        <translation>Плотность меню:</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
+        <translation>Картинки (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
+    </message>
 </context>
 <context>
     <name>ThemeFiles</name>
@@ -480,6 +500,10 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
     <message>
         <source>The font of the theme could not be opened</source>
         <translation>Не удалось открыть шрифт темы</translation>
+    </message>
+    <message>
+        <source>The background picture could not be shown</source>
+        <translation>Не удалось показать фоновую картинку. Она работает только в темах Mason и сделанных на их основе</translation>
     </message>
 </context>
 <context>

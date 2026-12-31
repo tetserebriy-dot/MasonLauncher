@@ -14,7 +14,7 @@ Sizes are in points of the drawing. "scale": 2 makes every point 2x2 in the wind
   play.png          24 x 19   Play button (204 x 46 in the window)
   play-hover.png, play-pressed.png, stop.png   its other states
 
-"banner" (background of the instance name) and "panel" (the whole right part) can be added too.
+"background" (a picture for the whole window, the menu becomes translucent), "banner" (background of the instance name) and "panel" (the whole right part) can be added too.
 To remove a picture delete its line in "images" of theme.json.
 Any other size works, then change "edges" and "scale".
 
@@ -35,6 +35,7 @@ OPTIONAL
   "font": { "file": "font.ttf", "size": 12, "smooth": false }   own font from "resources", size is from 8 to 24.
   "playFont": the same for the Play button.
   "base": "mason-pixel" instead of "mason" starts from the built-in pixel theme.
+  "textShadow" in colors: shadow of the text on buttons, for example "#a0000000".
   "cardRadius": rounding of the selected instance, 0 for square corners.
   style.css in the theme folder: Qt Style Sheets rules added to the standard ones, colors are written as @accent.
   Small icons are replaced by files in "resources": arrow-up.svg, arrow-down.svg, arrow-down-dark.svg, check.svg, radio.svg.
