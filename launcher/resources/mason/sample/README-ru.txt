@@ -58,6 +58,7 @@
   "textShadow" в цветах: тень текста на кнопках, например "#a0000000", первые две цифры - плотность.
   "windowBorder": толщина рамки вокруг окон в пикселях, от 0 до 12. Значки кнопок окна: window-minimize.svg,
           window-maximize.svg, window-restore.svg, window-close.svg в resources.
+  "noise": зернистость фона, от 0 (гладкий) до 20. В пиксельной теме 2. С фоновой картинкой не рисуется.
   "cardRadius": скругление выбранной сборки в списке, 0 - прямые углы.
   style.css в папке темы: свои правила Qt Style Sheets поверх стандартных, цвета пишутся как @accent.
   Мелкие значки заменяются файлами в resources: arrow-up.svg, arrow-down.svg, arrow-down-dark.svg, check.svg, radio.svg.

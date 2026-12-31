@@ -147,6 +147,7 @@ ThemeSkin ThemeSkin::fromJson(const QJsonObject& root, const QStringList& resour
     skin.readPictures(root["images"].toObject(), resources);
     skin.m_cardRadius = qBound(0, root["cardRadius"].toInt(8), 24);
     skin.m_windowBorder = qBound(0, root["windowBorder"].toInt(0), 12);
+    skin.m_noise = qBound(0, root["noise"].toInt(0), 20);
     skin.m_font = skin.readFont(root, "font", resources);
     skin.m_playFont = skin.readFont(root, "playFont", resources);
     skin.readSounds(root["sounds"].toObject(), resources);
@@ -336,6 +337,15 @@ QString ThemeSkin::styleSheet(QString qss, const QString& fontFamily, const QStr
         last = match.capturedEnd();
     }
     result += QStringView(qss).mid(last);
+
+    if (m_noise > 0) {
+        const QString grain = "background-image: url(\"theme:noise.png\");";
+        result += QString("QDialog { background-color: %1; %2 }\n").arg(m_colors["window"].name(), grain);
+        // over a picture it looks like dirt, and only dialogs are not translucent then
+        if (m_background.isNull()) {
+            result += "#instancePanel, #instanceSidebar, #instanceBanner, #pageCard { " + grain + " }\n";
+        }
+    }
 
     if (!playFontFamily.isEmpty()) {
         result += QString("#launchButton { font-family: \"%1\"; font-size: %2px; font-weight: normal; }\n")

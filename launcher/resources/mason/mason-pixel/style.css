@@ -36,6 +36,8 @@ QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus { border-color: @focus; }
 #instanceBanner { border-bottom: 2px solid @controlDark; }
 #pageCard { border-radius: 0; border: 2px solid; border-color: @controlDark @selected @selected @controlDark; }
 QTabBar::tab { border-bottom-width: 4px; }
+QProgressBar { background: transparent; border-image: url("theme:tile-control-disabled.png") 2 2 2 2 repeat; border-width: 2px; min-height: 14px; }
+QProgressBar::chunk { background: transparent; border-image: url("theme:tile-accent.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; border-radius: 0; margin: -2px; }
 QMenu, QComboBox QAbstractItemView { background: @card; border: 2px solid @border; }
 QMenu::item:selected { background: @control; }
 QToolTip { border: 2px solid @border; }

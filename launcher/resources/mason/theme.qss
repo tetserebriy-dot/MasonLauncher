@@ -104,6 +104,7 @@ QFrame[frameShape="5"] { border: none; background: @selected; max-width: 1px; }
 
 /* ---------- списки ---------- */
 QAbstractScrollArea { border: none; }
+QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }
 QTreeView, QTableView, QListView { background: transparent; alternate-background-color: transparent; border: none; outline: 0; }
 QTreeView::item { min-height: 32px; padding: 0 4px; border: none; }
 QListView::item { padding: 5px 6px; border-radius: 6px; }

@@ -52,6 +52,8 @@ class ThemeSkin {
     int cardRadius() const { return m_cardRadius; }
     /// Border around windows, 0 if there is none
     int windowBorder() const { return m_windowBorder; }
+    /// How far the grain of big areas goes from their color, of 255. 0 is smooth.
+    int noise() const { return m_noise; }
     const Font& font() const { return m_font; }
     /// Font of the Play button
     const Font& playFont() const { return m_playFont; }
@@ -80,5 +82,6 @@ class ThemeSkin {
     int m_density = 100;
     int m_cardRadius = 8;
     int m_windowBorder = 0;
+    int m_noise = 0;
     QStringList m_problems;
 };

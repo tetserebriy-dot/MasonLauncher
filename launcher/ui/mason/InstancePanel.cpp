@@ -104,6 +104,7 @@ InstancePanel::InstancePanel(const Actions& actions, QWidget* parent)
     , m_emptyButton(new QToolButton)
 {
     setObjectName("instancePanel");
+    setAttribute(Qt::WA_StyledBackground);
     createEntries();
     createLayout();
     retranslate();

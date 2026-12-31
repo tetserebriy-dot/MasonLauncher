@@ -41,7 +41,7 @@ QJsonObject withPixelBase(QJsonObject root, const QString& pixelFolder)
         colors[it.key()] = it.value();
     }
     root["colors"] = colors;
-    for (const auto* key : { "font", "playFont", "cardRadius", "tiles", "windowBorder" }) {
+    for (const auto* key : { "font", "playFont", "cardRadius", "tiles", "windowBorder", "noise" }) {
         if (!root.contains(QLatin1String(key))) {
             root[QLatin1String(key)] = base->value(QLatin1String(key));
         }
@@ -131,12 +131,15 @@ QStringList MasonTheme::searchPaths()
 {
     // a theme can replace any of the built-in small pictures, for example arrow-down.svg
     QStringList paths = m_resources;
-    if (m_tiles) {
+    if (m_tiles || m_skin.noise() > 0) {
         // lives until the exit: themes are created again on every reload, but the style still needs the files
         static const QTemporaryDir s_folder;
         const QString folder = s_folder.filePath(QString::number(qHash(m_id)));
         if (QDir().mkpath(folder)) {
-            writePixelTiles(m_skin, folder);
+            if (m_tiles) {
+                writePixelTiles(m_skin, folder);
+            }
+            writeNoise(m_skin, folder);
             paths << folder;
         }
     }

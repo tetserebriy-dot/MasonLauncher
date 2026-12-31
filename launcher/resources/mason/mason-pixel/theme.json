@@ -6,6 +6,7 @@
     "cardRadius": 0,
     "tiles": true,
     "windowBorder": 4,
+    "noise": 2,
     "colors": {
         "textShadow": "#a0100a06",
         "window": "#282015",
