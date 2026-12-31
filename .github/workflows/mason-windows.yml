@@ -1,6 +1,7 @@
 name: Mason Windows
 
 # Сборка только под Windows x64. Полная матрица платформ осталась в build.yml.
+# Релиз: поднять версию в CMakeLists.txt, описать изменения в RELEASE_NOTES.md и отправить тег с номером версии.
 on:
   push:
     paths-ignore: ["**.md", "docs/**"]
@@ -38,6 +39,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: true
+
+      - name: Check the version of the release
+        if: github.ref_type == 'tag'
+        run: |
+          part() { sed -nE "s/^set\(Launcher_VERSION_$1 ([0-9]+)\)/\1/p" CMakeLists.txt; }
+          version="$(part MAJOR).$(part MINOR).$(part PATCH)"
+          if [ "$version" != "$GITHUB_REF_NAME" ] || ! grep -qF "$version" RELEASE_NOTES.md; then
+            echo "::error::Tag $GITHUB_REF_NAME, version $version: the tag, CMakeLists.txt and RELEASE_NOTES.md must agree"
+            exit 1
+          fi
 
       - name: Setup dependencies
         id: setup-dependencies
@@ -91,3 +102,50 @@ jobs:
           name: Pictures
           path: pictures
           if-no-files-found: ignore
+
+  release:
+    name: Release
+    needs: windows
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: MasonLauncher-*
+          path: artifacts
+
+      # the updater picks a file by its name, see PrismUpdaterApp::validReleaseArtifacts
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir files
+          (cd artifacts/*-Portable-* && zip -qr "$OLDPWD/files/MasonLauncher-Windows-MSVC-Portable-$GITHUB_REF_NAME.zip" .)
+          cp artifacts/*-Setup-*/MasonLauncher-Setup.exe "files/MasonLauncher-Windows-MSVC-Setup-$GITHUB_REF_NAME.exe"
+          (cd files && sha256sum -- * > ../SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" files/* SHA256SUMS.txt --verify-tag --title "Mason Launcher $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+
+  update:
+    name: Update from the previous release
+    needs: release
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous="$(gh release list --exclude-drafts --limit 2 --json tagName --jq '.[1].tagName // empty')"
+          gh release download "${previous:-$GITHUB_REF_NAME}" --pattern "*Portable*.zip" --output portable.zip
+          powershell -Command "Expand-Archive portable.zip launcher"
+          python .github/scripts/update_check.py launcher "$GITHUB_REF_NAME" ${previous:+--newer}

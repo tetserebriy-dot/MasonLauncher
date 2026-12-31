@@ -1,9 +1,8 @@
 name: Build Application and Make Release
 
+# Releases of Mason Launcher are made by mason-windows.yml
 on:
-  push:
-    tags:
-      - "*"
+  workflow_dispatch:
 
 permissions: {}
 

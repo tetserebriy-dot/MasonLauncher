@@ -13,6 +13,10 @@ A Minecraft launcher with a simple window: instances on the left, everything abo
 - Sign-in with Ely.by, own auth servers and offline profiles
 - Themes with own colors, pictures and sounds, installed from a .zip
 
+## Download
+
+Windows 10 and 11, 64-bit: [the latest release](https://github.com/tetserebriy-dot/MasonLauncher/releases/latest). The launcher updates itself after that.
+
 ## Build
 
 CMake, a C++23 compiler and Qt 6 are needed. See [`.github/workflows/mason-windows.yml`](../.github/workflows/mason-windows.yml) for the exact steps of the Windows build.

@@ -13,6 +13,10 @@
 - Вход через Ely.by, свои серверы авторизации и автономные профили
 - Темы со своими цветами, картинками и звуками, ставятся из .zip
 
+## Скачать
+
+Windows 10 и 11, 64 бита: [последний релиз](https://github.com/tetserebriy-dot/MasonLauncher/releases/latest). Дальше лаунчер обновляется сам.
+
 ## Сборка из исходников
 
 Нужны CMake, компилятор с C++23 и Qt 6. Точные шаги для Windows: [`.github/workflows/mason-windows.yml`](../.github/workflows/mason-windows.yml).
