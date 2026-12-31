@@ -1,7 +1,8 @@
 name: Mason Windows
 
 # Сборка только под Windows x64. Полная матрица платформ осталась в build.yml.
-# Релиз: поднять версию в CMakeLists.txt, описать изменения в RELEASE_NOTES.md и отправить тег с номером версии.
+# Релиз: поднять версию в CMakeLists.txt, описать изменения в RELEASE_NOTES.md и отправить тег с номером версии
+# (или создать релиз с этим тегом на странице Releases, пометив его pre-release).
 on:
   push:
     paths-ignore: ["**.md", "docs/**"]
@@ -127,7 +128,13 @@ jobs:
           (cd artifacts/*-Portable-* && zip -qr "$OLDPWD/files/MasonLauncher-Windows-MSVC-Portable-$GITHUB_REF_NAME.zip" .)
           cp artifacts/*-Setup-*/MasonLauncher-Setup.exe "files/MasonLauncher-Windows-MSVC-Setup-$GITHUB_REF_NAME.exe"
           (cd files && sha256sum -- * > ../SHA256SUMS.txt)
-          gh release create "$GITHUB_REF_NAME" files/* SHA256SUMS.txt --verify-tag --title "Mason Launcher $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md
+          title="Mason Launcher $GITHUB_REF_NAME"
+          # the release exists already if the tag was made on the page of releases
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --title "$title" --notes-file RELEASE_NOTES.md
+          gh release upload "$GITHUB_REF_NAME" files/* SHA256SUMS.txt --clobber
+          # only now the launchers see it
+          gh release edit "$GITHUB_REF_NAME" --prerelease=false --latest --title "$title" --notes-file RELEASE_NOTES.md
 
   update:
     name: Update from the previous release
