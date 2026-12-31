@@ -56,6 +56,8 @@ QPushButton:default { background: @accent; color: @accentText; }
 QPushButton:default:hover { background: @accentHover; }
 QPushButton:default:disabled { background: @border; color: @textMuted; }
 
+QPushButton::menu-indicator { image: url(theme:arrow-down.svg); subcontrol-origin: padding; subcontrol-position: right center; right: 6px; width: 12px; height: 12px; }
+
 QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; }
 
 /* ---------- поля ---------- */

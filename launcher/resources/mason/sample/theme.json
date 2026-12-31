@@ -3,6 +3,7 @@
     "author": "",
     "base": "mason",
     "widgets": "Fusion",
+    "cardRadius": 8,
     "colors": {
         "window": "#201816",
         "sidebar": "#261d1b",

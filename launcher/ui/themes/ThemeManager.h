@@ -19,6 +19,7 @@
 #pragma once
 
 #include <QDir>
+#include <QFont>
 #include <QLoggingCategory>
 #include <QString>
 #include <memory>
@@ -73,7 +74,10 @@ class ThemeManager {
     QString m_defaultStyle;
     LogColors m_logColors;
     ThemeSkin m_skin;
+    QFont m_defaultFont;
+    int m_themeFont = -1;
 
+    void applyThemeFont();
     void initializeThemes();
     void initializeCatPacks();
     QString addTheme(std::unique_ptr<ITheme> theme);

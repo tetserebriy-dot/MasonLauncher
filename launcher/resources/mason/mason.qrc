@@ -7,6 +7,14 @@
         <file>arrow-down-dark.svg</file>
         <file>check.svg</file>
         <file>radio.svg</file>
+        <file>mason-pixel/resources/arrow-down-dark.svg</file>
+        <file>mason-pixel/resources/arrow-down.svg</file>
+        <file>mason-pixel/resources/arrow-up.svg</file>
+        <file>mason-pixel/resources/check.svg</file>
+        <file>mason-pixel/resources/font-license.txt</file>
+        <file>mason-pixel/resources/font.ttf</file>
+        <file>mason-pixel/style.css</file>
+        <file>mason-pixel/theme.json</file>
         <file>sample/README-en.txt</file>
         <file>sample/README-ru.txt</file>
         <file>sample/resources/badge.png</file>

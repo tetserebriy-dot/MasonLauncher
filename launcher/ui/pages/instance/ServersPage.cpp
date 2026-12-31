@@ -40,6 +40,7 @@
 #include "ServerPingTask.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui_ServersPage.h"
+#include "ui/mason/TableColumns.h"
 
 #include <FileSystem.h>
 #include <io/stream_reader.h>
@@ -583,13 +584,7 @@ ServersPage::ServersPage(MinecraftInstance* inst, QWidget* parent) : QMainWindow
         }
     });
 
-    auto* head = ui->serversView->header();
-    if (head->count() != 0) {
-        head->setSectionResizeMode(0, QHeaderView::Stretch);
-        for (int i = 1; i < head->count(); i++) {
-            head->setSectionResizeMode(i, QHeaderView::ResizeToContents);
-        }
-    }
+    (new TableColumns(ui->serversView, "servers", 0))->showMenuOnHeader();
 
     auto* selectionModel = ui->serversView->selectionModel();
     connect(selectionModel, &QItemSelectionModel::selectionChanged, this, &ServersPage::selectionChanged);

@@ -61,6 +61,7 @@
 #include "launch/steps/TextPrint.h"
 #include "tasks/Task.h"
 #include "ui/dialogs/ChooseOfflineNameDialog.h"
+#include "ui/mason/AccountsDialog.h"
 #include "ui/mason/GameVersion.h"
 
 LaunchController::LaunchController() = default;
@@ -106,7 +107,8 @@ void LaunchController::decideAccount()
 
         if (reply == QMessageBox::Yes) {
             // Open the account manager.
-            APPLICATION->ShowGlobalSettings(m_parentWidget, "accounts");
+            AccountsDialog(m_parentWidget).exec();
+            m_accountToUse = accounts->defaultAccount();
         } else if (reply == QMessageBox::No) {
             // Do not open "profile select" dialog.
             return;

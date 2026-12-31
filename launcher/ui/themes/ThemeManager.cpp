@@ -22,6 +22,8 @@
 #include <QDir>
 #include <QDirListing>
 #include <QIcon>
+#include <QFile>
+#include <QFontDatabase>
 #include <QImageReader>
 #include <QStyle>
 #include <QStyleFactory>
@@ -54,6 +56,7 @@ ThemeManager::ThemeManager()
     themeDebugLog() << "System theme seems to be:" << m_defaultStyle;
 
     m_defaultPalette = QApplication::palette();
+    m_defaultFont = QApplication::font();
 
     initializeThemes();
     initializeCatPacks();
@@ -151,6 +154,8 @@ void ThemeManager::initializeWidgets()
     themeDebugLog() << "Loading Built-in Theme:" << darkThemeId;
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<BrightTheme>());
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<MasonTheme>());
+    Q_INIT_RESOURCE(mason);
+    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<MasonTheme>(QFileInfo(":/mason/mason-pixel/theme.json")));
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<FreesmTheme>());
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<GruvboxTheme>());
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<FreesmLightTheme>());
@@ -282,12 +287,44 @@ void ThemeManager::setApplicationTheme(const QString& name, bool initial)
         themeDebugLog() << "applying theme" << theme->name();
         // widgets ask for it as soon as the style is changed
         m_skin = theme->skin();
+        applyThemeFont();
         theme->apply(initial);
         setTitlebarColorOfAllWindowsOnMac(qApp->palette().window().color());
 
         m_logColors = theme->logColorScheme();
     } else {
         themeWarningLog() << "Tried to set invalid theme:" << name;
+    }
+}
+
+void ThemeManager::applyThemeFont()
+{
+    const int previous = m_themeFont;
+    m_themeFont = -1;
+
+    QFont font = m_defaultFont;
+    const auto& custom = m_skin.font();
+    if (!custom.path.isEmpty()) {
+        // from memory, so that the author of the theme can replace the file
+        QFile file(custom.path);
+        m_themeFont = file.open(QIODevice::ReadOnly) ? QFontDatabase::addApplicationFontFromData(file.readAll()) : -1;
+        const auto families = QFontDatabase::applicationFontFamilies(m_themeFont);
+        if (families.isEmpty()) {
+            m_skin.addProblem(QObject::tr("The font of the theme could not be opened"));
+        } else {
+            font = QFont(families.first());
+            font.setPixelSize(custom.size);
+            // pixels of the letters are uneven with 125% or 150% scale of the screen, smoothing hides it
+            const qreal ratio = qApp->devicePixelRatio();
+            if (!custom.smooth && qFuzzyCompare(ratio, qRound(ratio))) {
+                font.setStyleStrategy(QFont::NoAntialias);
+                font.setHintingPreference(QFont::PreferNoHinting);
+            }
+        }
+    }
+    QApplication::setFont(font);
+    if (previous >= 0) {
+        QFontDatabase::removeApplicationFont(previous);
     }
 }
 

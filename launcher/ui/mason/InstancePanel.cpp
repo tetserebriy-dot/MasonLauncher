@@ -40,7 +40,7 @@
 namespace {
 constexpr int c_maxContentWidth = 1040;
 /// Pages with their own tab, the rest is in the "More" menu.
-const QStringList c_tabs = { "mods", "worlds", "servers", "resourcepacks", "shaderpacks" };
+const QStringList c_tabs = { "mods", "worlds", "servers", "resourcepacks", "shaderpacks", "screenshots" };
 
 QWidget* asWidget(BasePage* page)
 {
@@ -108,6 +108,7 @@ void InstancePanel::createEntries()
     addEntry("servers", [this]() -> BasePage* { return new ServersPage(m_instance); });
     addEntry("resourcepacks", [this]() -> BasePage* { return new ResourcePackPage(m_instance, m_instance->resourcePackList()); });
     addEntry("shaderpacks", [this]() -> BasePage* { return new ShaderPackPage(m_instance, m_instance->shaderPackList()); });
+    addEntry("screenshots", [this]() -> BasePage* { return new ScreenshotsPage(FS::PathCombine(m_instance->gameRoot(), "screenshots")); });
 
     addEntry("settings", [this]() -> BasePage* { return new InstanceSettingsPage(m_instance); });
     addEntry("version", [this]() -> BasePage* { return new VersionPage(m_instance); });
@@ -120,7 +121,6 @@ void InstancePanel::createEntries()
     addEntry(
         "datapacks", [this]() -> BasePage* { return new GlobalDataPackPage(m_instance); },
         [this] { return m_instance->settings()->get("GlobalDataPacksEnabled").toBool(); });
-    addEntry("screenshots", [this]() -> BasePage* { return new ScreenshotsPage(FS::PathCombine(m_instance->gameRoot(), "screenshots")); });
     addEntry("notes", [this]() -> BasePage* { return new NotesPage(m_instance); });
     addEntry("console", [this]() -> BasePage* { return new LogPage(m_instance); });
     addEntry("logs", [this]() -> BasePage* { return new OtherLogsPage("logs", tr("Log files"), "Other-Logs", m_instance); });

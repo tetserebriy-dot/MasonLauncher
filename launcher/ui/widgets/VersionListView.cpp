@@ -136,7 +136,9 @@ void VersionListView::paintInfoLabel(QPaintEvent* event) const
     QPainter painter(viewport());
     painter.setRenderHint(QPainter::Antialiasing, true);
     QFont font = QApplication::font();
-    font.setPointSizeF(font.pointSizeF() + 2);
+    if (font.pointSizeF() > 0) {
+        font.setPointSizeF(font.pointSizeF() + 2);
+    }
 
     QRect bounds = viewport()->geometry();
     bounds.moveTop(0);

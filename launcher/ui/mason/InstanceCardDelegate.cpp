@@ -12,21 +12,25 @@
 #include <QPainter>
 #include <QTextEdit>
 
+#include "Application.h"
 #include "FileSystem.h"
 #include "InstanceList.h"
 #include "LoaderNames.h"
 #include "minecraft/MinecraftInstance.h"
 #include "ui/instanceview/InstanceView.h"
+#include "ui/themes/ThemeManager.h"
 
 namespace {
 constexpr int c_iconSize = 32;
 constexpr int c_rowPadding = 8;
 constexpr int c_tilePadding = 12;
 constexpr int c_gap = 10;
-constexpr int c_radius = 8;
 
 QFont subtitleFont(QFont font)
 {
+    if (font.pixelSize() > 0) {
+        return font;  // a pixel font of the theme looks right in one size only
+    }
     font.setPointSizeF(qMax(7.0, font.pointSizeF() - 1));
     return font;
 }
@@ -113,7 +117,8 @@ void InstanceCardDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
     if (selected || hovered) {
         painter->setPen(Qt::NoPen);
         painter->setBrush(withAlpha(text, selected ? 26 : 13));
-        painter->drawRoundedRect(opt.rect, c_radius, c_radius);
+        painter->drawRoundedRect(opt.rect, APPLICATION->themeManager()->skin().cardRadius(),
+                                 APPLICATION->themeManager()->skin().cardRadius());
     }
 
     const bool row = isRow(opt);

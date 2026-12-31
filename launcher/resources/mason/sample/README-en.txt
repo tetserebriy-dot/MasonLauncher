@@ -32,6 +32,8 @@ Limits: the top strip is up to 240 pixels high in the window, the frame is up to
 SOUNDS, .wav only: "open" when the launcher opens, "play" when a game is started.
 
 OPTIONAL
+  "font": { "file": "font.ttf", "size": 12, "smooth": false }   own font from "resources", size is from 8 to 24.
+  "cardRadius": rounding of the selected instance, 0 for square corners.
   style.css in the theme folder: Qt Style Sheets rules added to the standard ones, colors are written as @accent.
   Small icons are replaced by files in "resources": arrow-up.svg, arrow-down.svg, arrow-down-dark.svg, check.svg, radio.svg.
 

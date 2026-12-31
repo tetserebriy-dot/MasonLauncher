@@ -860,6 +860,8 @@ SET(LAUNCHER_SOURCES
 
     # GUI - windows
     ui/MainWindow.h
+    ui/mason/AccountsDialog.cpp
+    ui/mason/AccountsDialog.h
     ui/mason/GameVersion.cpp
     ui/mason/GameVersion.h
     ui/mason/InstanceCardDelegate.cpp
@@ -877,6 +879,8 @@ SET(LAUNCHER_SOURCES
     ui/mason/SkinFrame.h
     ui/mason/Sound.cpp
     ui/mason/Sound.h
+    ui/mason/TableColumns.cpp
+    ui/mason/TableColumns.h
     ui/mason/ThemeActions.cpp
     ui/mason/ThemeActions.h
     ui/mason/ThemeFiles.cpp

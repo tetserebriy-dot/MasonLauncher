@@ -132,6 +132,8 @@ ThemeSkin ThemeSkin::fromJson(const QJsonObject& root, const QString& themeFolde
     const QString resources = themeFolder + "/resources";
     skin.readColors(root["colors"].toObject());
     skin.readPictures(root["images"].toObject(), resources);
+    skin.m_cardRadius = qBound(0, root["cardRadius"].toInt(8), 24);
+    skin.readFont(root["font"].toObject(), resources);
     skin.readSounds(root["sounds"].toObject(), resources);
     return skin;
 }
@@ -233,6 +235,22 @@ void ThemeSkin::readPictures(const QJsonObject& pictures, const QString& folder)
         picture.pixmap = QPixmap::fromImage(
             image.scaled(shown, Qt::IgnoreAspectRatio, picture.smooth ? Qt::SmoothTransformation : Qt::FastTransformation));
         m_pictures.insert(name, picture);
+    }
+}
+
+void ThemeSkin::readFont(const QJsonObject& font, const QString& folder)
+{
+    if (font.isEmpty()) {
+        return;
+    }
+    const QString path = folder + "/" + font["file"].toString();
+    const int size = font["size"].toInt();
+    if (!QFileInfo(path).isFile()) {
+        m_problems << text(QT_TRANSLATE_NOOP("ThemeSkin", "font: resources/%1 is not found")).arg(font["file"].toString());
+    } else if (size < 8 || size > 24) {
+        m_problems << text(QT_TRANSLATE_NOOP("ThemeSkin", "font: \"size\" must be from 8 to 24"));
+    } else {
+        m_font = { path, size, font["smooth"].toBool(false) };
     }
 }
 

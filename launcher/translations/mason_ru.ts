@@ -316,6 +316,14 @@
         <source>%1: a .wav file is needed, resources/%2 is not found</source>
         <translation>%1: нужен файл .wav, resources/%2 не найден</translation>
     </message>
+    <message>
+        <source>font: resources/%1 is not found</source>
+        <translation>font: файл resources/%1 не найден</translation>
+    </message>
+    <message>
+        <source>font: "size" must be from 8 to 24</source>
+        <translation>font: size должен быть от 8 до 24</translation>
+    </message>
 </context>
 <context>
     <name>GameVersion</name>
@@ -359,6 +367,95 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
     <message>
         <source>Could not save %1</source>
         <translation>Не удалось сохранить %1</translation>
+    </message>
+</context>
+<context>
+    <name>AccountsDialog</name>
+    <message>
+        <source>Profiles</source>
+        <translation>Профили</translation>
+    </message>
+    <message>
+        <source>There are no profiles yet</source>
+        <translation>Профилей пока нет</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Автономный</translation>
+    </message>
+    <message>
+        <source>Other auth server...</source>
+        <translation>Другой сервер авторизации...</translation>
+    </message>
+    <message>
+        <source>Add profile</source>
+        <translation>Добавить профиль</translation>
+    </message>
+    <message>
+        <source>Right click for more</source>
+        <translation>Остальное по правой кнопке</translation>
+    </message>
+    <message>
+        <source>on start</source>
+        <translation>при запуске</translation>
+    </message>
+    <message>
+        <source>Use now</source>
+        <translation>Использовать сейчас</translation>
+    </message>
+    <message>
+        <source>Use when the launcher starts</source>
+        <translation>Использовать при открытии лаунчера</translation>
+    </message>
+    <message>
+        <source>Change skin...</source>
+        <translation>Поменять скин...</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Обновить вход</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Переставить выше</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Переставить ниже</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <source>Player name</source>
+        <translation>Имя игрока</translation>
+    </message>
+    <message>
+        <source>Delete profile</source>
+        <translation>Удалить профиль</translation>
+    </message>
+    <message>
+        <source>Delete the profile %1 from the launcher?</source>
+        <translation>Удалить профиль %1 из лаунчера?</translation>
+    </message>
+</context>
+<context>
+    <name>TableColumns</name>
+    <message>
+        <source>Change width and order with the mouse</source>
+        <translation>Менять ширину и порядок мышью</translation>
+    </message>
+    <message>
+        <source>Reset width and order</source>
+        <translation>Сбросить ширину и порядок</translation>
+    </message>
+</context>
+<context>
+    <name>QObject</name>
+    <message>
+        <source>The font of the theme could not be opened</source>
+        <translation>Не удалось открыть шрифт темы</translation>
     </message>
 </context>
 <context>

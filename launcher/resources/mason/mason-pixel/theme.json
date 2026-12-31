@@ -1,0 +1,33 @@
+{
+    "name": "Mason Pixel",
+    "base": "mason",
+    "widgets": "Fusion",
+    "font": { "file": "font.ttf", "size": 12 },
+    "cardRadius": 0,
+    "colors": {
+        "window": "#282015",
+        "sidebar": "#1f190f",
+        "text": "#f0e2c6",
+        "textMuted": "#b39d77",
+        "textDisabled": "#7d6c50",
+        "accent": "#b8761f",
+        "accentHover": "#cf8a2c",
+        "accentPressed": "#7b4b12",
+        "accentText": "#1a130a",
+        "control": "#5e4114",
+        "controlHover": "#6e4a1b",
+        "field": "#1f190f",
+        "border": "#6e4a1b",
+        "focus": "#b8761f",
+        "hover": "#33291a",
+        "selected": "#4a3515",
+        "scrollBar": "#5e4114",
+        "scrollBarHover": "#7e521a",
+        "stop": "#b5502f",
+        "stopHover": "#c96340",
+        "stopText": "#1f0c05",
+        "notice": "#e0b45c",
+        "error": "#ff9672",
+        "link": "#e0a24a"
+    }
+}

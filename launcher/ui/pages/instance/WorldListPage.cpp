@@ -64,6 +64,7 @@
 
 #include "FileSystem.h"
 #include "minecraft/WorldBackup.h"
+#include "ui/mason/TableColumns.h"
 
 #include "DesktopServices.h"
 #include "Json.h"
@@ -139,9 +140,7 @@ WorldListPage::WorldListPage(MinecraftInstance* inst, WorldList* worlds, QWidget
         }
     });
 
-    auto* head = m_ui->worldTreeView->header();
-    head->setSectionResizeMode(0, QHeaderView::Stretch);
-    head->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    (new TableColumns(m_ui->worldTreeView, "worlds", 0))->showMenuOnHeader();
 
     connect(m_ui->worldTreeView->selectionModel(), &QItemSelectionModel::selectionChanged, this, &WorldListPage::worldChanged);
     connect(proxy, &QAbstractItemModel::rowsRemoved, this, &WorldListPage::worldChanged);

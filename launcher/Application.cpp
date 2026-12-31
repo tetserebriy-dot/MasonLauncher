@@ -54,6 +54,7 @@
 #include "ui/GuiUtil.h"
 #include "ui/InstanceWindow.h"
 #include "ui/MainWindow.h"
+#include "ui/mason/AccountsDialog.h"
 #include "ui/mason/Sound.h"
 #include "ui/ToolTipFilter.h"
 #include "ui/ViewLogWindow.h"
@@ -707,6 +708,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("Snow", false);
         m_settings->registerSetting("ThemeSounds", true);
         m_settings->registerSetting("BackupWorlds", true);
+        m_settings->registerSetting("StartupAccount", "");
 
         // Remembered state
         m_settings->registerSetting("LastUsedGroupForNewInstance", QString());
@@ -1097,6 +1099,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         qInfo() << "Loading accounts...";
         m_accounts->setListFilePath("accounts.json", true);
         m_accounts->loadList();
+        AccountsDialog::applyStartupAccount();
         m_accounts->fillQueue();
         qInfo() << "<> Accounts loaded.";
     }

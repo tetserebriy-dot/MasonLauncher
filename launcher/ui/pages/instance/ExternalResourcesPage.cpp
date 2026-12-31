@@ -41,6 +41,7 @@
 #include "DesktopServices.h"
 #include "minecraft/mod/ResourceFolderModel.h"
 #include "ui/GuiUtil.h"
+#include "ui/mason/TableColumns.h"
 
 #include <QHeaderView>
 #include <QKeyEvent>
@@ -131,6 +132,7 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
 
     m_model->loadColumns(m_ui->treeView);
     connect(m_ui->treeView->header(), &QHeaderView::sectionResized, this, [this] { m_model->saveColumns(m_ui->treeView); });
+    m_columns = new TableColumns(m_ui->treeView, m_model->id(), 1, 1);
     connect(m_ui->filterEdit, &QLineEdit::textChanged, this, &ExternalResourcesPage::filterTextChanged);
     updateActions();
 }
@@ -157,7 +159,9 @@ void ExternalResourcesPage::showContextMenu(const QPoint& pos)
 void ExternalResourcesPage::showHeaderContextMenu(const QPoint& pos)
 {
     auto* menu = m_model->createHeaderContextMenu(m_ui->treeView);
-    menu->exec(m_ui->treeView->mapToGlobal(pos));
+    menu->addSeparator();
+    m_columns->addActions(menu);
+    menu->exec(m_ui->treeView->header()->mapToGlobal(pos));
     menu->deleteLater();
 }
 
