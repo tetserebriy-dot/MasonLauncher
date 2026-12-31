@@ -145,7 +145,7 @@
     </message>
     <message>
         <source>Latest with snapshots</source>
-        <translation>Разом зі снапшотами</translation>
+        <translation>Зі снапшотами</translation>
     </message>
     <message>
         <source>Snapshots and older...</source>
@@ -186,6 +186,135 @@
     <message>
         <source>There is no %1 for Minecraft %2. Nothing was changed.</source>
         <translation>Для Minecraft %2 немає %1. Нічого не змінено.</translation>
+    </message>
+</context>
+<context>
+    <name>ThemeActions</name>
+    <message>
+        <source>Install from file...</source>
+        <translation>Встановити з файлу...</translation>
+    </message>
+    <message>
+        <source>Make my own...</source>
+        <translation>Створити свою...</translation>
+    </message>
+    <message>
+        <source>Sounds of the theme</source>
+        <translation>Звуки теми</translation>
+    </message>
+    <message>
+        <source>Theme file</source>
+        <translation>Файл теми</translation>
+    </message>
+    <message>
+        <source>Theme (*.zip)</source>
+        <translation>Тема (*.zip)</translation>
+    </message>
+    <message>
+        <source>Theme is not installed</source>
+        <translation>Тему не встановлено</translation>
+    </message>
+    <message>
+        <source>Theme already exists</source>
+        <translation>Така тема вже є</translation>
+    </message>
+    <message>
+        <source>Theme "%1" is already installed. Replace it? Changes in its folder will be lost.</source>
+        <translation>Тема «%1» вже встановлена. Замінити? Зміни в її папці буде втрачено.</translation>
+    </message>
+    <message>
+        <source>My own theme</source>
+        <translation>Своя тема</translation>
+    </message>
+    <message>
+        <source>Theme name:</source>
+        <translation>Назва теми:</translation>
+    </message>
+    <message>
+        <source>My theme</source>
+        <translation>Моя тема</translation>
+    </message>
+    <message>
+        <source>Theme is not created</source>
+        <translation>Тему не створено</translation>
+    </message>
+</context>
+<context>
+    <name>ThemeFiles</name>
+    <message>
+        <source>There is no theme.json in this archive.</source>
+        <translation>У цьому архіві немає файлу theme.json.</translation>
+    </message>
+    <message>
+        <source>Could not copy files to the themes folder.</source>
+        <translation>Не вдалося скопіювати файли до папки тем.</translation>
+    </message>
+    <message>
+        <source>Could not replace the theme folder. Close programs that use it.</source>
+        <translation>Не вдалося замінити папку теми. Закрий програми, які її використовують.</translation>
+    </message>
+</context>
+<context>
+    <name>ThemeSkin</name>
+    <message>
+        <source>Unknown color: %1</source>
+        <translation>Невідомий колір: %1</translation>
+    </message>
+    <message>
+        <source>Color %1 is written wrong: %2</source>
+        <translation>Колір %1 записано неправильно: %2</translation>
+    </message>
+    <message>
+        <source>Unknown picture: %1</source>
+        <translation>Невідома картинка: %1</translation>
+    </message>
+    <message>
+        <source>%1: wrong file name "%2"</source>
+        <translation>%1: непідхоже ім’я файлу «%2»</translation>
+    </message>
+    <message>
+        <source>%1: the picture is too big, %2 pixels is the limit</source>
+        <translation>%1: картинка завелика, межа %2 точок</translation>
+    </message>
+    <message>
+        <source>%1: could not open resources/%2 (%3)</source>
+        <translation>%1: не вдалося відкрити resources/%2 (%3)</translation>
+    </message>
+    <message>
+        <source>%1: "edges" and "inset" must be one number or [left, top, right, bottom]</source>
+        <translation>%1: в edges та inset має бути одне число або [ліворуч, зверху, праворуч, знизу]</translation>
+    </message>
+    <message>
+        <source>%1: "edges" are bigger than the picture</source>
+        <translation>%1: edges більші за саму картинку</translation>
+    </message>
+    <message>
+        <source>%1: "fill" must be tile or stretch</source>
+        <translation>%1: у fill має бути tile або stretch</translation>
+    </message>
+    <message>
+        <source>%1: "scale" must be from 0.1 to 16</source>
+        <translation>%1: scale має бути від 0.1 до 16</translation>
+    </message>
+    <message>
+        <source>%1: the picture is too big with this "scale"</source>
+        <translation>%1: з таким scale картинка завелика</translation>
+    </message>
+    <message>
+        <source>%1: height in the window is %2, the limit is %3</source>
+        <translation>%1: висота у вікні %2, межа %3</translation>
+    </message>
+    <message>
+        <source>%1: the frame takes more than %2 pixels of a side</source>
+        <translation>%1: рамка займає понад %2 пікселів з одного боку</translation>
+    </message>
+    <message>
+        <source>Unknown sound: %1</source>
+        <translation>Невідомий звук: %1</translation>
+    </message>
+    <message>
+        <source>%1: a .wav file is needed, resources/%2 is not found</source>
+        <translation>%1: потрібен файл .wav, resources/%2 не знайдено</translation>
     </message>
 </context>
 </TS>

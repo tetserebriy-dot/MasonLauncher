@@ -39,6 +39,8 @@
 #include <QPalette>
 #include <QString>
 
+#include "ui/mason/ThemeSkin.h"
+
 class QStyle;
 
 struct LogColors {
@@ -63,6 +65,7 @@ class ITheme {
     virtual double fadeAmount() = 0;
     virtual LogColors logColorScheme() { return defaultLogColors(colorScheme()); }
     virtual QStringList searchPaths() { return {}; }
+    virtual ThemeSkin skin() { return {}; }
 
     static QPalette fadeInactive(QPalette in, qreal bias, QColor color);
     static LogColors defaultLogColors(const QPalette& palette);

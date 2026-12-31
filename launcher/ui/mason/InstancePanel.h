@@ -57,6 +57,9 @@ class InstancePanel : public QWidget, public BasePageContainer {
     /// The version or the loader of the instance was changed.
     void versionChanged();
 
+   protected:
+    void paintEvent(QPaintEvent* event) override;
+
    private:
     struct Entry {
         QString id;

@@ -40,6 +40,7 @@
 #include <DesktopServices.h>
 #include <QGraphicsOpacityEffect>
 #include "BuildConfig.h"
+#include "ui/mason/ThemeActions.h"
 #include "ui/themes/ITheme.h"
 #include "ui/themes/ThemeManager.h"
 
@@ -50,6 +51,10 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     : QWidget(parent), m_ui(new Ui::AppearanceWidget), m_themesOnly(themesOnly)
 {
     m_ui->setupUi(this);
+
+    m_themeActions = new ThemeActions(this);
+    m_ui->verticalLayout_2->addWidget(m_themeActions);
+    connect(m_themeActions, &ThemeActions::themeAdded, this, &AppearanceWidget::useTheme);
 
     connect(m_ui->enableCatCheckBox, &QCheckBox::toggled, m_ui->catSettingsBox, &QWidget::setEnabled);
 
@@ -87,7 +92,8 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             [] { DesktopServices::openPath(APPLICATION->themeManager()->getApplicationThemesFolder().path()); });
     connect(m_ui->catPackFolder, &QPushButton::clicked, this,
             [] { DesktopServices::openPath(APPLICATION->themeManager()->getCatPacksFolder().path()); });
-    connect(m_ui->reloadThemesButton, &QPushButton::pressed, this, &AppearanceWidget::loadThemeSettings);
+    connect(m_ui->reloadThemesButton, &QPushButton::clicked, this,
+            [this] { useTheme(APPLICATION->settings()->get("ApplicationTheme").toString()); });
 }
 
 AppearanceWidget::~AppearanceWidget()
@@ -161,6 +167,16 @@ void AppearanceWidget::applyWidgetTheme(int index)
         APPLICATION->themeManager()->applyCurrentlySelectedTheme();
     }
 
+    m_themeActions->showProblems();
+    updateConsolePreview();
+}
+
+void AppearanceWidget::useTheme(const QString& id)
+{
+    APPLICATION->settings()->set("ApplicationTheme", id);
+    loadThemeSettings();
+    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+    m_themeActions->showProblems();
     updateConsolePreview();
 }
 

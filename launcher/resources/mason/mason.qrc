@@ -2,9 +2,23 @@
 <RCC version="1.0">
     <qresource prefix="/mason">
         <file>theme.qss</file>
+        <file>arrow-up.svg</file>
         <file>arrow-down.svg</file>
         <file>arrow-down-dark.svg</file>
         <file>check.svg</file>
         <file>radio.svg</file>
+        <file>sample/README-en.txt</file>
+        <file>sample/README-ru.txt</file>
+        <file>sample/resources/badge.png</file>
+        <file>sample/resources/frame.png</file>
+        <file>sample/resources/open.wav</file>
+        <file>sample/resources/play-hover.png</file>
+        <file>sample/resources/play-pressed.png</file>
+        <file>sample/resources/play.png</file>
+        <file>sample/resources/play.wav</file>
+        <file>sample/resources/sidebar.png</file>
+        <file>sample/resources/stop.png</file>
+        <file>sample/resources/top.png</file>
+        <file>sample/theme.json</file>
     </qresource>
 </RCC>

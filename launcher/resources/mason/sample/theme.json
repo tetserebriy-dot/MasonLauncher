@@ -1,0 +1,46 @@
+{
+    "name": "THEME_NAME",
+    "author": "",
+    "base": "mason",
+    "widgets": "Fusion",
+    "colors": {
+        "window": "#201816",
+        "sidebar": "#261d1b",
+        "text": "#f0e6df",
+        "textMuted": "#b3a198",
+        "textDisabled": "#7d6e67",
+        "accent": "#d6b36a",
+        "accentHover": "#e4c47e",
+        "accentPressed": "#bd9a54",
+        "accentText": "#2a1d08",
+        "control": "#352926",
+        "controlHover": "#42342f",
+        "field": "#2b211f",
+        "border": "#4a3a35",
+        "focus": "#8a6a30",
+        "hover": "#2a201d",
+        "selected": "#3d2f2b",
+        "scrollBar": "#54433d",
+        "scrollBarHover": "#6d5850",
+        "stop": "#c9705c",
+        "stopHover": "#d98370",
+        "stopText": "#2a0f08",
+        "notice": "#e3c878",
+        "error": "#ff9d88",
+        "link": "#e4c47e"
+    },
+    "images": {
+        "top": { "file": "top.png", "scale": 2, "edges": [12, 0, 12, 0], "fill": "tile" },
+        "frame": { "file": "frame.png", "scale": 2, "edges": 5, "inset": [5, 0, 5, 5], "fill": "tile" },
+        "badge": { "file": "badge.png", "scale": 2, "x": 0, "y": 6 },
+        "sidebar": { "file": "sidebar.png", "scale": 2, "fill": "tile" },
+        "play": { "file": "play.png", "scale": 2, "edges": 3, "fill": "stretch" },
+        "playHover": { "file": "play-hover.png", "scale": 2, "edges": 3, "fill": "stretch" },
+        "playPressed": { "file": "play-pressed.png", "scale": 2, "edges": 3, "fill": "stretch" },
+        "stop": { "file": "stop.png", "scale": 2, "edges": 3, "fill": "stretch" }
+    },
+    "sounds": {
+        "open": "open.wav",
+        "play": "play.wav"
+    }
+}

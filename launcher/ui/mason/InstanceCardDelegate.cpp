@@ -134,7 +134,7 @@ void InstanceCardDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
             color = opt.palette.color(QPalette::Highlight);
         } else if (instance->hasCrashed()) {
             sub = tr("Crashed");
-            color = QColor(0xff, 0xa0, 0x8c);
+            color = opt.palette.color(QPalette::BrightText);
         }
         const QFont font = subtitleFont(opt.font);
         const QFontMetrics metrics(font);

@@ -109,6 +109,7 @@
 #include "ui/instanceview/InstanceDelegate.h"
 #include "ui/instanceview/InstanceProxyModel.h"
 #include "ui/instanceview/InstanceView.h"
+#include "ui/mason/SkinFrame.h"
 #include "ui/mason/InstanceCardDelegate.h"
 #include "ui/mason/InstancePanel.h"
 #include "ui/mason/InstanceSidebar.h"
@@ -1743,7 +1744,7 @@ void MainWindow::createMasonLayout()
     m_splitter->setStretchFactor(1, 1);
     m_splitter->setSizes({ InstanceSidebar::DefaultWidth, width() });
     m_splitter->restoreState(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowSplitter").toString().toUtf8()));
-    ui->horizontalLayout->addWidget(m_splitter);
+    ui->horizontalLayout->addWidget(new SkinFrame(m_splitter, this));
 
     // shortcuts of actions do not work while their menus and toolbars are hidden
     for (QAction* action : findChildren<QAction*>()) {

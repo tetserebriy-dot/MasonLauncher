@@ -57,6 +57,8 @@ class ThemeManager {
     QList<CatPack*> getValidCatPacks();
 
     const LogColors& getLogColors() { return m_logColors; }
+    /// Pictures and sounds of the applied theme
+    const ThemeSkin& skin() const { return m_skin; }
 
     void refresh();
 
@@ -70,6 +72,7 @@ class ThemeManager {
     QPalette m_defaultPalette;
     QString m_defaultStyle;
     LogColors m_logColors;
+    ThemeSkin m_skin;
 
     void initializeThemes();
     void initializeCatPacks();

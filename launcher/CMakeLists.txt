@@ -867,6 +867,16 @@ SET(LAUNCHER_SOURCES
     ui/mason/LoaderNames.h
     ui/mason/PageToolBar.cpp
     ui/mason/PageToolBar.h
+    ui/mason/ThemeSkin.cpp
+    ui/mason/ThemeSkin.h
+    ui/mason/SkinFrame.cpp
+    ui/mason/SkinFrame.h
+    ui/mason/Sound.cpp
+    ui/mason/Sound.h
+    ui/mason/ThemeActions.cpp
+    ui/mason/ThemeActions.h
+    ui/mason/ThemeFiles.cpp
+    ui/mason/ThemeFiles.h
     ui/mason/VersionBar.cpp
     ui/mason/VersionBar.h
     ui/MainWindow.cpp
@@ -1406,6 +1416,10 @@ if(${Launcher_USE_PCH})
 endif()
 
 target_link_libraries(${Launcher_Name} Launcher_logic)
+if(WIN32)
+    # sounds of themes
+    target_link_libraries(Launcher_logic winmm)
+endif()
 
 if(DEFINED Launcher_APP_BINARY_NAME)
     set_target_properties(${Launcher_Name} PROPERTIES OUTPUT_NAME "${Launcher_APP_BINARY_NAME}")

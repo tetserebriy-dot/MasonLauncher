@@ -54,6 +54,7 @@
 #include "ui/GuiUtil.h"
 #include "ui/InstanceWindow.h"
 #include "ui/MainWindow.h"
+#include "ui/mason/Sound.h"
 #include "ui/ToolTipFilter.h"
 #include "ui/ViewLogWindow.h"
 
@@ -704,6 +705,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("ApplicationTheme", QString("mason"));
         m_settings->registerSetting("BackgroundCat", QString("typescript"));
         m_settings->registerSetting("Snow", false);
+        m_settings->registerSetting("ThemeSounds", true);
 
         // Remembered state
         m_settings->registerSetting("LastUsedGroupForNewInstance", QString());
@@ -1671,6 +1673,7 @@ bool Application::launch(MinecraftInstance* instance,
         }
         connect(controller, &LaunchController::finished, this, &Application::controllerFinished);
         addRunningInstance();
+        playThemeSound("play");
         QMetaObject::invokeMethod(controller, &Task::start, Qt::QueuedConnection);
         return true;
     } else if (instance->isRunning()) {
@@ -1791,6 +1794,7 @@ MainWindow* Application::showMainWindow(bool minimized)
             m_mainWindow->showMinimized();
         } else {
             m_mainWindow->show();
+            playThemeSound("open");
         }
 
         m_mainWindow->checkInstancePathForProblems();

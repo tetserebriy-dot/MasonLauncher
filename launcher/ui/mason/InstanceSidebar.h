@@ -25,6 +25,9 @@ class InstanceSidebar : public QWidget {
    signals:
     void searchChanged(const QString& text);
 
+   protected:
+    void paintEvent(QPaintEvent* event) override;
+
    private:
     QLineEdit* m_search;
     QToolButton* m_create;

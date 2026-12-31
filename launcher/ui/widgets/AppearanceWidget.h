@@ -26,6 +26,7 @@
 #include <QTextCursor>
 
 class QTextCharFormat;
+class ThemeActions;
 class SettingsObject;
 
 namespace Ui {
@@ -48,6 +49,8 @@ class AppearanceWidget : public QWidget {
     void applyIconTheme(int index);
     void applyWidgetTheme(int index);
     void applyCatTheme(int index);
+    /// Read themes from the disk again and apply this one
+    void useTheme(const QString& id);
     void applySnow(bool visible);
     void loadThemeSettings();
 
@@ -57,4 +60,5 @@ class AppearanceWidget : public QWidget {
     Ui::AppearanceWidget* m_ui;
     QTextCharFormat m_defaultFormat;
     bool m_themesOnly;
+    ThemeActions* m_themeActions;
 };

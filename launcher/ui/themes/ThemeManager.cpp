@@ -181,7 +181,11 @@ void ThemeManager::initializeWidgets()
         if (themeJson.exists()) {
             // Load "theme.json" based themes
             themeDebugLog() << "Loading JSON Theme from:" << themeJson.absoluteFilePath();
-            addTheme(std::make_unique<CustomTheme>(getTheme(darkThemeId), themeJson, true));
+            if (MasonTheme::accepts(themeJson)) {
+                addTheme(std::make_unique<MasonTheme>(themeJson));
+            } else {
+                addTheme(std::make_unique<CustomTheme>(getTheme(darkThemeId), themeJson, true));
+            }
         } else {
             // Load pure QSS Themes
             for (const auto& stylesheetEntry :
@@ -276,6 +280,8 @@ void ThemeManager::setApplicationTheme(const QString& name, bool initial)
     if (themeIter != m_themes.end()) {
         auto& theme = themeIter->second;
         themeDebugLog() << "applying theme" << theme->name();
+        // widgets ask for it as soon as the style is changed
+        m_skin = theme->skin();
         theme->apply(initial);
         setTitlebarColorOfAllWindowsOnMac(qApp->palette().window().color());
 
@@ -293,6 +299,9 @@ void ThemeManager::applyCurrentlySelectedTheme(bool initial)
     auto applicationTheme = settings->get("ApplicationTheme").toString();
     if (applicationTheme == "") {
         applicationTheme = m_defaultStyle;
+    } else if (!isValidApplicationTheme(applicationTheme)) {
+        themeWarningLog() << "Theme" << applicationTheme << "is gone, using the default one";
+        applicationTheme = "mason";
     }
     setApplicationTheme(applicationTheme, initial);
     themeDebugLog() << "<> Application theme set.";

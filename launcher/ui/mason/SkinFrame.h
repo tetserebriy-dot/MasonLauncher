@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#pragma once
+
+#include <QWidget>
+
+/// Draws the header, the frame and the badge of the theme around the main window content.
+class SkinFrame : public QWidget {
+    Q_OBJECT
+
+   public:
+    explicit SkinFrame(QWidget* content, QWidget* parent = nullptr);
+
+    /// Fill the widget with a picture of the theme, if it has one
+    static void paintBackground(QWidget* widget, const QString& picture);
+
+   protected:
+    void paintEvent(QPaintEvent* event) override;
+    void changeEvent(QEvent* event) override;
+
+   private:
+    void updateMargins();
+};

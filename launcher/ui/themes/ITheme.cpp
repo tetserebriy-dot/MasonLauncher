@@ -35,6 +35,7 @@
  */
 #include "ITheme.h"
 #include <QDir>
+#include <QPixmapCache>
 #include <QStyleFactory>
 #include "Application.h"
 #include "HintOverrideProxyStyle.h"
@@ -45,8 +46,10 @@ void ITheme::apply(bool)
     APPLICATION->setStyleSheet(QString());
     QApplication::setStyle(new HintOverrideProxyStyle(QStyleFactory::create(qtTheme())));
     QApplication::setPalette(colorScheme());
-    APPLICATION->setStyleSheet(appStyleSheet());
+    // pictures are looked up while the style sheet is applied, and different themes have files with the same names
     QDir::setSearchPaths("theme", searchPaths());
+    QPixmapCache::clear();
+    APPLICATION->setStyleSheet(appStyleSheet());
 }
 
 QPalette ITheme::fadeInactive(QPalette in, qreal bias, QColor color)

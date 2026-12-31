@@ -18,6 +18,7 @@
 #include "FileSystem.h"
 #include "MMCTime.h"
 #include "PageToolBar.h"
+#include "SkinFrame.h"
 #include "VersionBar.h"
 #include "icons/IconList.h"
 #include "minecraft/MinecraftInstance.h"
@@ -458,4 +459,9 @@ void InstancePanel::refresh()
     updateLaunchButton();
     updateTabs();
     m_versions->refresh();
+}
+
+void InstancePanel::paintEvent(QPaintEvent* /*event*/)
+{
+    SkinFrame::paintBackground(this, "panel");
 }

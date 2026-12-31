@@ -9,6 +9,8 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
+#include "SkinFrame.h"
+
 InstanceSidebar::InstanceSidebar(QWidget* list, QAction* create, QAction* accounts, QMenu* launcherMenu, QWidget* parent)
     : QWidget(parent)
     , m_search(new QLineEdit(this))
@@ -77,4 +79,9 @@ void InstanceSidebar::retranslate()
     m_search->setPlaceholderText(tr("Find instance"));
     m_create->setToolTip(tr("New instance"));
     m_menu->setToolTip(tr("Settings and help"));
+}
+
+void InstanceSidebar::paintEvent(QPaintEvent* /*event*/)
+{
+    SkinFrame::paintBackground(this, "sidebar");
 }
