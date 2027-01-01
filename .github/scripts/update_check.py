@@ -8,6 +8,7 @@ import sys
 import time
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding="utf-8")
 folder, expected, newer = Path(sys.argv[1]).resolve(), sys.argv[2], "--newer" in sys.argv
 updater = str(folder / "masonlauncher_updater.exe")
 
