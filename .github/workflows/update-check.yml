@@ -1,0 +1,25 @@
+name: Update check
+
+# Обновляет выпущенную портативную версию так же, как кнопка "Обновить"
+on:
+  push:
+    paths: [".github/workflows/update-check.yml", ".github/scripts/update_check.py"]
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(gh release view --json tagName --jq .tagName)"
+          gh release download "$version" --pattern "*Portable*.zip" --output portable.zip
+          powershell -Command "Expand-Archive portable.zip launcher"
+          python .github/scripts/update_check.py launcher "$version"
