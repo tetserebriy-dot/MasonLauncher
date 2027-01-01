@@ -580,4 +580,19 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
         <translation>Не вдалося зберегти картинку тла</translation>
     </message>
 </context>
+<context>
+    <name>LaunchController</name>
+    <message>
+        <source>Microsoft sign-in</source>
+        <translation>Вхід через Microsoft</translation>
+    </message>
+    <message>
+        <source>Sign-in with Microsoft is not available in this version of the launcher, so the profile %1 can only be used offline. Most servers will not accept it.</source>
+        <translation>Вхід через Microsoft у цій версії лаунчера поки недоступний, тому з профілем %1 можна грати лише автономно. Більшість серверів його не приймуть.</translation>
+    </message>
+    <message>
+        <source>Play offline</source>
+        <translation>Грати автономно</translation>
+    </message>
+</context>
 </TS>

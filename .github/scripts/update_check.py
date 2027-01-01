@@ -15,14 +15,11 @@ updater = str(folder / "masonlauncher_updater.exe")
 
 def fail(text):
     print(f"::error::{text}")
-    for name in sorted(folder.glob(".prism*")) + sorted(folder.glob("logs/*")) + sorted(folder.glob("prism_launcher_update_release/logs/*")):
+    for name in sorted(folder.glob(".prism*")) + sorted(folder.glob("logs/*.log")) + sorted(folder.glob("prism_launcher_update_release/logs/*")):
         tail = name.read_text(encoding="utf-8", errors="replace")[-2500:] if name.is_file() else ""
         print(f"::warning title={name.name}::" + tail.replace("%", "%25").replace("\r", "").replace("\n", "%0A"))
     running = subprocess.run(["tasklist", "/fi", "imagename eq mason*"], capture_output=True, text=True).stdout
     print("::notice title=running::" + running.replace("\r", "").replace("\n", "%0A"))
-    for log in list(folder.glob("logs/*.log")):
-        print("==", log.name)
-        print(log.read_text(encoding="utf-8", errors="replace")[-6000:])
     sys.exit(1)
 
 
@@ -31,10 +28,16 @@ if found != (100 if newer else 0):
     fail(f"The check for updates returned {found}")
 
 subprocess.run([updater, "--dir", str(folder), "--debug"] + ([] if newer else ["--force"]), timeout=600)
+
+
+def installed():
+    # the marker file is deleted by the launcher when it starts, so the log is checked
+    return any("Update succeed" in log.read_text(encoding="utf-8", errors="replace") for log in folder.glob("logs/*Updater*.log"))
+
+
 # the unpacked updater works after the first one is closed
-done = folder / ".prism_launcher_update.success"
 for _ in range(120):
-    if done.exists():
+    if installed():
         break
     time.sleep(1)
 else:

@@ -327,6 +327,22 @@ void LaunchController::login()
 
 bool LaunchController::reauthenticateAccount(const MinecraftAccountPtr& account, const QString& reason)
 {
+    // a profile copied from another launcher, while this one is not registered at Microsoft
+    if (account->accountType() == AccountType::MSA && !(APPLICATION->capabilities() & Application::SupportsMSA)) {
+        QMessageBox box(QMessageBox::Information, tr("Microsoft sign-in"),
+                        tr("Sign-in with Microsoft is not available in this version of the launcher, so the profile %1 can only be used "
+                           "offline. Most servers will not accept it.")
+                            .arg(account->profileName()),
+                        QMessageBox::Cancel, m_parentWidget);
+        const auto* offline = box.addButton(tr("Play offline"), QMessageBox::AcceptRole);
+        box.exec();
+        if (box.clickedButton() != offline) {
+            return false;
+        }
+        m_wantedLaunchMode = LaunchMode::Offline;
+        return true;
+    }
+
     auto button = QMessageBox::warning(
         m_parentWidget, tr("Account refresh failed"), tr("%1. Do you want to reauthenticate this account?").arg(reason),
         QMessageBox::StandardButton::Yes | QMessageBox::StandardButton::No, QMessageBox::StandardButton::Yes);
