@@ -54,7 +54,7 @@
 #include "ui/GuiUtil.h"
 #include "ui/InstanceWindow.h"
 #include "ui/MainWindow.h"
-#include "ui/mason/AccountsDialog.h"
+#include "ui/mason/AccountsPage.h"
 #include "ui/mason/Sound.h"
 #include "ui/mason/WindowFrame.h"
 #include "ui/ToolTipFilter.h"
@@ -65,7 +65,6 @@
 
 #include "ui/pages/BasePageProvider.h"
 #include "ui/pages/global/APIPage.h"
-#include "ui/pages/global/AccountListPage.h"
 #include "ui/pages/global/AppearancePage.h"
 #include "ui/pages/global/ExternalToolsPage.h"
 #include "ui/pages/global/JavaPage.h"
@@ -1020,7 +1019,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
             m_globalSettingsProvider->addPage<AppearancePage>();
             m_globalSettingsProvider->addPage<MinecraftPage>();
             m_globalSettingsProvider->addPage<JavaPage>();
-            m_globalSettingsProvider->addPage<AccountListPage>();
+            m_globalSettingsProvider->addPage<AccountsPage>();
             m_globalSettingsProvider->addPage<APIPage>();
             m_globalSettingsProvider->addPage<ExternalToolsPage>();
             m_globalSettingsProvider->addPage<ProxyPage>();
@@ -1112,7 +1111,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         qInfo() << "Loading accounts...";
         m_accounts->setListFilePath("accounts.json", true);
         m_accounts->loadList();
-        AccountsDialog::applyStartupAccount();
+        AccountsView::applyStartupAccount();
         m_accounts->fillQueue();
         qInfo() << "<> Accounts loaded.";
     }

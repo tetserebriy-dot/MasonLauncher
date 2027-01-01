@@ -3,13 +3,11 @@
 
 #include <QCheckBox>
 #include <QFileDialog>
-#include <QFileInfo>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
-#include <QSlider>
 #include <QVBoxLayout>
 
 #include "Application.h"
@@ -18,111 +16,49 @@
 #include "settings/SettingsObject.h"
 #include "ui/themes/ThemeManager.h"
 
-ThemeActions::ThemeActions(QWidget* parent)
-    : QWidget(parent)
-    , m_sounds(new QCheckBox)
-    , m_problems(new QLabel)
-    , m_backgroundName(new QLabel)
-    , m_removeBackground(new QPushButton)
-    , m_density(new QSlider(Qt::Horizontal))
+ThemeActions::ThemeActions(QWidget* parent) : QWidget(parent), m_problems(new QLabel)
 {
-    auto* install = new QPushButton(tr("Install from file..."));
-    connect(install, &QPushButton::clicked, this, &ThemeActions::installTheme);
-    auto* create = new QPushButton(tr("Make my own..."));
-    connect(create, &QPushButton::clicked, this, &ThemeActions::createTheme);
+    auto* buttons = new QHBoxLayout;
+    const auto addButton = [this, buttons](const QString& text, auto slot) {
+        auto* button = new QPushButton(text, this);
+        button->setAutoDefault(false);
+        connect(button, &QPushButton::clicked, this, slot);
+        buttons->addWidget(button);
+        return button;
+    };
+    addButton(tr("Install from file..."), &ThemeActions::installTheme);
+    addButton(tr("Make my own..."), &ThemeActions::createTheme);
+    addButton(tr("Folder of themes"), [] { DesktopServices::openPath(APPLICATION->themeManager()->getApplicationThemesFolder().path()); });
+    addButton(tr("Read again"), &ThemeActions::reloadRequested)->setObjectName("reloadThemesButton");
+    buttons->addStretch(1);
 
-    m_sounds->setText(tr("Sounds of the theme"));
-    m_sounds->setChecked(APPLICATION->settings()->get("ThemeSounds").toBool());
-    connect(m_sounds, &QCheckBox::toggled, this, [](bool on) { APPLICATION->settings()->set("ThemeSounds", on); });
+    auto* sounds = new QCheckBox(tr("Play sounds of the theme"));
+    sounds->setChecked(APPLICATION->settings()->get("ThemeSounds").toBool());
+    connect(sounds, &QCheckBox::toggled, this, [](bool on) { APPLICATION->settings()->set("ThemeSounds", on); });
 
-    auto* frame = new QCheckBox(tr("Window frame of the theme"));
-    frame->setToolTip(tr("Takes effect after a restart"));
+    auto* frame = new QCheckBox(tr("Window frame in the style of the theme (after a restart)"));
     frame->setChecked(APPLICATION->settings()->get("ThemedWindowFrame").toBool());
-    connect(frame, &QCheckBox::toggled, this, [frame](bool on) {
-        APPLICATION->settings()->set("ThemedWindowFrame", on);
-        frame->setText(tr("Window frame of the theme") + " (" + tr("after a restart") + ")");
-    });
+    connect(frame, &QCheckBox::toggled, this, [](bool on) { APPLICATION->settings()->set("ThemedWindowFrame", on); });
 
     m_problems->setProperty("role", "notice");
     m_problems->setWordWrap(true);
     m_problems->setTextFormat(Qt::PlainText);
 
-    auto* row = new QHBoxLayout;
-    row->addWidget(install);
-    row->addWidget(create);
-    row->addSpacing(8);
-    row->addWidget(m_sounds);
-    row->addWidget(frame);
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(10);
+    layout->addWidget(m_problems);
+    layout->addLayout(buttons);
+    layout->addWidget(sounds);
+    layout->addWidget(frame);
 #ifndef Q_OS_WIN
     frame->hide();  // other systems resize windows only by their own frame
 #endif
-    row->addStretch(1);
-
-    auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->addLayout(row);
-    layout->addLayout(createBackgroundRow());
-    layout->addWidget(m_problems);
-    showProblems();
-}
-
-QLayout* ThemeActions::createBackgroundRow()
-{
-    auto* choose = new QPushButton(tr("Background picture..."));
-    connect(choose, &QPushButton::clicked, this, &ThemeActions::chooseBackground);
-    m_removeBackground->setText(tr("Remove"));
-    connect(m_removeBackground, &QPushButton::clicked, this, [this] { setBackground({}); });
-
-    m_backgroundName->setTextFormat(Qt::PlainText);
-    m_backgroundName->setProperty("role", "hint");
-    // a long name must not widen the window
-    m_backgroundName->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-
-    m_density->setRange(20, 95);
-    m_density->setFixedWidth(140);
-    m_density->setValue(APPLICATION->settings()->get("BackgroundDensity").toInt());
-    const auto applyDensity = [this] {
-        if (!m_density->isSliderDown()) {
-            APPLICATION->settings()->set("BackgroundDensity", m_density->value());
-            APPLICATION->themeManager()->applyCurrentlySelectedTheme();
-        }
-    };
-    // applying is slow, so only when the slider is released
-    connect(m_density, &QSlider::valueChanged, this, applyDensity);
-    connect(m_density, &QSlider::sliderReleased, this, applyDensity);
-
-    auto* row = new QHBoxLayout;
-    row->addWidget(choose);
-    row->addWidget(m_removeBackground);
-    row->addWidget(m_backgroundName, 1);
-    row->addWidget(new QLabel(tr("Menu density:")));
-    row->addWidget(m_density);
-    return row;
-}
-
-void ThemeActions::chooseBackground()
-{
-    const QString file =
-        QFileDialog::getOpenFileName(this, tr("Background picture"), APPLICATION->settings()->get("BackgroundImage").toString(),
-                                     tr("Pictures (*.png *.jpg *.jpeg *.webp *.bmp)"));
-    if (!file.isEmpty()) {
-        setBackground(file);
-    }
-}
-
-void ThemeActions::setBackground(const QString& file)
-{
-    APPLICATION->settings()->set("BackgroundImage", file);
-    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
     showProblems();
 }
 
 void ThemeActions::showProblems()
 {
-    const QString background = APPLICATION->settings()->get("BackgroundImage").toString();
-    m_backgroundName->setText(QFileInfo(background).fileName());
-    m_backgroundName->setToolTip(background);
-    m_removeBackground->setVisible(!background.isEmpty());
     const auto problems = APPLICATION->themeManager()->skin().problems();
     m_problems->setText(problems.join('\n'));
     m_problems->setVisible(!problems.isEmpty());

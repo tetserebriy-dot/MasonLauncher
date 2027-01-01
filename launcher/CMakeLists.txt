@@ -862,6 +862,11 @@ SET(LAUNCHER_SOURCES
     ui/MainWindow.h
     ui/mason/AccountsDialog.cpp
     ui/mason/AccountsDialog.h
+    ui/mason/AccountsPage.h
+    ui/mason/AccountsView.cpp
+    ui/mason/AccountsView.h
+    ui/mason/BackgroundBox.cpp
+    ui/mason/BackgroundBox.h
     ui/mason/GameVersion.cpp
     ui/mason/GameVersion.h
     ui/mason/InstanceCardDelegate.cpp
@@ -1010,8 +1015,6 @@ SET(LAUNCHER_SOURCES
     ui/pages/instance/ServerPingTask.h
 
     # GUI - global settings pages
-    ui/pages/global/AccountListPage.cpp
-    ui/pages/global/AccountListPage.h
     ui/pages/global/ExternalToolsPage.cpp
     ui/pages/global/ExternalToolsPage.h
     ui/pages/global/JavaPage.cpp

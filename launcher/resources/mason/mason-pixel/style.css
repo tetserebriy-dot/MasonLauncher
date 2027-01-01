@@ -9,6 +9,7 @@ QPushButton:hover, QToolButton[role="mainAction"]:hover, QToolButton[role="actio
 QPushButton:pressed, QToolButton[role="mainAction"]:pressed, QToolButton[role="action"]:pressed, QComboBox:on, QToolButton[role="nav"]:pressed, QToolButton[role="pageTab"]:pressed, QToolButton[role="title"]:pressed, #folderButton:pressed, #instanceSidebar QToolButton:pressed, QToolBar QToolButton:pressed { background: transparent; border-image: url("theme:tile-control-pressed.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; }
 QPushButton:disabled, QToolButton[role="mainAction"]:disabled, QToolButton[role="action"]:disabled, QComboBox:disabled, QToolButton[role="nav"]:disabled, QToolButton[role="pageTab"]:disabled, QToolButton[role="title"]:disabled, #folderButton:disabled, #instanceSidebar QToolButton:disabled, QToolBar QToolButton:disabled { background: transparent; border-image: url("theme:tile-control-disabled.png") 4 4 6 4 repeat; border-width: 4px 4px 6px 4px; color: @disabledText; }
 QPushButton { padding: 2px 10px; min-height: 18px; }
+QPushButton[role="menu"] { padding-right: 24px; }
 QToolButton[role="action"], QToolButton[role="mainAction"] { padding: 3px 8px; }
 QToolButton[role="action"][popupMode="1"], QToolButton[role="action"][popupMode="2"], QToolButton[role="mainAction"][popupMode="1"] { padding-right: 24px; }
 QToolButton[role="pageTab"], QToolBar QToolButton { padding: 3px 10px; }

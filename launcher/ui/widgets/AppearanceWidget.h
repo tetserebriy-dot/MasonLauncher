@@ -26,6 +26,7 @@
 #include <QTextCursor>
 
 class QTextCharFormat;
+class BackgroundBox;
 class ThemeActions;
 class SettingsObject;
 
@@ -61,4 +62,5 @@ class AppearanceWidget : public QWidget {
     QTextCharFormat m_defaultFormat;
     bool m_themesOnly;
     ThemeActions* m_themeActions;
+    BackgroundBox* m_background;
 };

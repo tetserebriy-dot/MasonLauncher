@@ -219,10 +219,6 @@
         <translation>Створити свою...</translation>
     </message>
     <message>
-        <source>Sounds of the theme</source>
-        <translation>Звуки теми</translation>
-    </message>
-    <message>
         <source>Theme file</source>
         <translation>Файл теми</translation>
     </message>
@@ -259,36 +255,20 @@
         <translation>Тему не створено</translation>
     </message>
     <message>
-        <source>Background picture...</source>
-        <translation>Фонове зображення...</translation>
+        <source>Folder of themes</source>
+        <translation>Тека з темами</translation>
     </message>
     <message>
-        <source>Background picture</source>
-        <translation>Фонове зображення</translation>
+        <source>Read again</source>
+        <translation>Перечитати</translation>
     </message>
     <message>
-        <source>Remove</source>
-        <translation>Прибрати</translation>
+        <source>Play sounds of the theme</source>
+        <translation>Звуки теми</translation>
     </message>
     <message>
-        <source>Menu density:</source>
-        <translation>Щільність меню:</translation>
-    </message>
-    <message>
-        <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
-        <translation>Зображення (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
-    </message>
-    <message>
-        <source>Window frame of the theme</source>
-        <translation>Рамка вікна в стилі теми</translation>
-    </message>
-    <message>
-        <source>Takes effect after a restart</source>
-        <translation>Зміниться після перезапуску лаунчера</translation>
-    </message>
-    <message>
-        <source>after a restart</source>
-        <translation>після перезапуску</translation>
+        <source>Window frame in the style of the theme (after a restart)</source>
+        <translation>Рамка вікна в стилі теми (після перезапуску)</translation>
     </message>
 </context>
 <context>
@@ -430,77 +410,6 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
     </message>
 </context>
 <context>
-    <name>AccountsDialog</name>
-    <message>
-        <source>Profiles</source>
-        <translation>Профілі</translation>
-    </message>
-    <message>
-        <source>There are no profiles yet</source>
-        <translation>Профілів поки немає</translation>
-    </message>
-    <message>
-        <source>Offline</source>
-        <translation>Автономний</translation>
-    </message>
-    <message>
-        <source>Other auth server...</source>
-        <translation>Інший сервер авторизації...</translation>
-    </message>
-    <message>
-        <source>Add profile</source>
-        <translation>Додати профіль</translation>
-    </message>
-    <message>
-        <source>Right click for more</source>
-        <translation>Решта за правою кнопкою</translation>
-    </message>
-    <message>
-        <source>on start</source>
-        <translation>під час запуску</translation>
-    </message>
-    <message>
-        <source>Use now</source>
-        <translation>Використати зараз</translation>
-    </message>
-    <message>
-        <source>Use when the launcher starts</source>
-        <translation>Використовувати під час відкриття лаунчера</translation>
-    </message>
-    <message>
-        <source>Change skin...</source>
-        <translation>Змінити скін...</translation>
-    </message>
-    <message>
-        <source>Refresh</source>
-        <translation>Оновити вхід</translation>
-    </message>
-    <message>
-        <source>Move up</source>
-        <translation>Перемістити вище</translation>
-    </message>
-    <message>
-        <source>Move down</source>
-        <translation>Перемістити нижче</translation>
-    </message>
-    <message>
-        <source>Delete</source>
-        <translation>Видалити</translation>
-    </message>
-    <message>
-        <source>Player name</source>
-        <translation>Ім’я гравця</translation>
-    </message>
-    <message>
-        <source>Delete profile</source>
-        <translation>Видалити профіль</translation>
-    </message>
-    <message>
-        <source>Delete the profile %1 from the launcher?</source>
-        <translation>Видалити профіль %1 з лаунчера?</translation>
-    </message>
-</context>
-<context>
     <name>TableColumns</name>
     <message>
         <source>Change width and order with the mouse</source>
@@ -561,6 +470,10 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
         <source>Show advanced settings</source>
         <translation>Розширені налаштування</translation>
     </message>
+    <message>
+        <source>Settings</source>
+        <translation>Налаштування</translation>
+    </message>
 </context>
 <context>
     <name>CustomPage</name>
@@ -593,6 +506,148 @@ The world was not changed. Copies can be turned off on the worlds page.</source>
     <message>
         <source>Play offline</source>
         <translation>Грати автономно</translation>
+    </message>
+</context>
+<context>
+    <name>AccountsView</name>
+    <message>
+        <source>There are no profiles yet</source>
+        <translation>Профілів поки немає</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Автономний</translation>
+    </message>
+    <message>
+        <source>Other auth server...</source>
+        <translation>Інший сервер авторизації...</translation>
+    </message>
+    <message>
+        <source>Add profile</source>
+        <translation>Додати профіль</translation>
+    </message>
+    <message>
+        <source>Use now</source>
+        <translation>Використати зараз</translation>
+    </message>
+    <message>
+        <source>Use when the launcher starts</source>
+        <translation>Використовувати під час відкриття лаунчера</translation>
+    </message>
+    <message>
+        <source>Change skin...</source>
+        <translation>Змінити скін...</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Оновити вхід</translation>
+    </message>
+    <message>
+        <source>Move up</source>
+        <translation>Перемістити вище</translation>
+    </message>
+    <message>
+        <source>Move down</source>
+        <translation>Перемістити нижче</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Видалити</translation>
+    </message>
+    <message>
+        <source>Player name</source>
+        <translation>Ім’я гравця</translation>
+    </message>
+    <message>
+        <source>Delete profile</source>
+        <translation>Видалити профіль</translation>
+    </message>
+    <message>
+        <source>Delete the profile %1 from the launcher?</source>
+        <translation>Видалити профіль %1 з лаунчера?</translation>
+    </message>
+    <message>
+        <source>Profile</source>
+        <translation>Профіль</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Тип</translation>
+    </message>
+    <message>
+        <source>On start</source>
+        <translation>Під час запуску</translation>
+    </message>
+</context>
+<context>
+    <name>AccountsDialog</name>
+    <message>
+        <source>Profiles</source>
+        <translation>Профілі</translation>
+    </message>
+</context>
+<context>
+    <name>AccountsPage</name>
+    <message>
+        <source>Profiles</source>
+        <translation>Профілі</translation>
+    </message>
+</context>
+<context>
+    <name>BackgroundBox</name>
+    <message>
+        <source>Remove</source>
+        <translation>Прибрати</translation>
+    </message>
+    <message>
+        <source>Menu over the picture:</source>
+        <translation>Меню поверх зображення:</translation>
+    </message>
+    <message>
+        <source>Background of the window</source>
+        <translation>Тло вікна</translation>
+    </message>
+    <message>
+        <source>Choose a picture...</source>
+        <translation>Вибрати зображення...</translation>
+    </message>
+    <message>
+        <source>transparent</source>
+        <translation>прозоре</translation>
+    </message>
+    <message>
+        <source>solid</source>
+        <translation>щільне</translation>
+    </message>
+    <message>
+        <source>Picture:</source>
+        <translation>Зображення:</translation>
+    </message>
+    <message>
+        <source>not chosen</source>
+        <translation>не вибрано</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
+        <translation>Зображення (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
+    </message>
+</context>
+<context>
+    <name>AppearanceWidget</name>
+    <message>
+        <source>Theme</source>
+        <translation>Тема</translation>
+    </message>
+    <message>
+        <source>Icons</source>
+        <translation>Іконки</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <source>Refresh the list</source>
+        <translation>Оновити список</translation>
     </message>
 </context>
 </TS>

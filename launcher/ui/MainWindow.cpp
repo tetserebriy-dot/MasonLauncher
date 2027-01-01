@@ -448,6 +448,7 @@ void MainWindow::retranslateUi()
 
     ui->retranslateUi(this);
     m_sidebar->retranslate();
+    m_refreshList->setText(tr("Refresh the list"));
     m_panel->retranslate();
 
     MinecraftAccountPtr defaultAccount = APPLICATION->accounts()->defaultAccount();
@@ -585,6 +586,8 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
         }
     }
     menu->addActions(actions);
+    menu->addSeparator();
+    menu->addAction(m_refreshList);
     menu->popup(view->mapToGlobal(pos));
 }
 
@@ -1707,6 +1710,12 @@ void MainWindow::createMasonLayout()
     launcherMenu->addAction(ui->actionCheckUpdate);
     launcherMenu->addAction(ui->actionUndoTrashInstance);
     launcherMenu->addAction(ui->actionAbout);
+
+    m_refreshList = new QAction(tr("Refresh the list"), this);
+    m_refreshList->setIcon(QIcon::fromTheme("refresh"));
+    m_refreshList->setShortcut(Qt::Key_F5);
+    connect(m_refreshList, &QAction::triggered, APPLICATION->instances(), &InstanceList::refresh);
+    addAction(m_refreshList);
 
     m_panel = new InstancePanel(actions, this);
     connect(m_panel, &InstancePanel::versionChanged, view->viewport(), qOverload<>(&QWidget::update));

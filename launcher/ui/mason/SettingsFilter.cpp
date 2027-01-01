@@ -16,7 +16,6 @@ const QStringList c_removed = {
     "preferMenuBarCheckBox",
     "editInstanceOnDoubleClick",
     // appearance
-    "catPackLabel",
     "catPackComboBox",
     "catPackFolder",
     "snowCheckBox",

@@ -73,6 +73,8 @@ InstanceList::InstanceList(SettingsObject* settings, const QStringList& instDirs
     connect(this, &InstanceList::instancesChanged, this, &InstanceList::loadList);
 
     connect(m_watcher, &QFileSystemWatcher::directoryChanged, this, &InstanceList::instanceDirContentsChanged);
+    m_recheck.setSingleShot(true);
+    connect(&m_recheck, &QTimer::timeout, this, &InstanceList::recheck);
 
     for (const auto& dir : instDirs) {
         // Create and normalize path
@@ -566,6 +568,9 @@ InstanceList::InstListError InstanceList::loadList()
         if (existingIds.contains(id)) {
             existingIds.remove(id);
             qInfo() << "Should keep and soft-reload" << id;
+        } else if (m_onlyComplete && !QFileInfo::exists(FS::PathCombine(rootDirOf(id), id, "mmc-pack.json"))) {
+            // loaded now, it would be saved without the version and the loader
+            qInfo() << "Still being copied" << id;
         } else {
             std::unique_ptr<MinecraftInstance> instPtr = loadInstance(id);
             if (instPtr) {
@@ -905,7 +910,37 @@ void InstanceList::loadGroupList()
 void InstanceList::instanceDirContentsChanged(const QString& path)
 {
     Q_UNUSED(path);
+    refresh();
+}
+
+void InstanceList::refresh()
+{
+    constexpr int checks = 60;
+    m_checksLeft = checks;
+    recheck();
+}
+
+void InstanceList::recheck()
+{
+    m_onlyComplete = true;
     emit instancesChanged();
+    m_onlyComplete = false;
+
+    // the system tells only about a new folder, not about files that are copied there later
+    bool copying = false;
+    bool unknown = false;
+    for (const auto& rootDir : m_instDirs) {
+        for (const auto& info : QDir(rootDir).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+            if (m_instanceSet.contains(info.fileName()) && getInstanceById(info.fileName())) {
+                continue;
+            }
+            (QFileInfo::exists(FS::PathCombine(info.absoluteFilePath(), "instance.cfg")) ? copying : unknown) = true;
+        }
+    }
+    m_checksLeft--;
+    if (copying || (unknown && m_checksLeft > 0)) {
+        m_recheck.start(2000);
+    }
 }
 
 void InstanceList::on_InstFolderChanged([[maybe_unused]] const Setting& setting, [[maybe_unused]] const QVariant& value)

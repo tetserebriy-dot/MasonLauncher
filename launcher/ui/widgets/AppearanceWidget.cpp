@@ -40,6 +40,7 @@
 #include <DesktopServices.h>
 #include <QGraphicsOpacityEffect>
 #include "BuildConfig.h"
+#include "ui/mason/BackgroundBox.h"
 #include "ui/mason/ThemeActions.h"
 #include "ui/themes/ITheme.h"
 #include "ui/themes/ThemeManager.h"
@@ -55,6 +56,11 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     m_themeActions = new ThemeActions(this);
     m_ui->verticalLayout_2->addWidget(m_themeActions);
     connect(m_themeActions, &ThemeActions::themeAdded, this, &AppearanceWidget::useTheme);
+    connect(m_themeActions, &ThemeActions::reloadRequested, this,
+            [this] { useTheme(APPLICATION->settings()->get("ApplicationTheme").toString()); });
+    m_background = new BackgroundBox(this);
+    connect(m_background, &BackgroundBox::changed, m_themeActions, &ThemeActions::showProblems);
+    m_ui->verticalLayout->insertWidget(2, m_background);
 
     connect(m_ui->enableCatCheckBox, &QCheckBox::toggled, m_ui->catSettingsBox, &QWidget::setEnabled);
 
@@ -63,7 +69,6 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     m_defaultFormat = QTextCharFormat(m_ui->consolePreview->currentCharFormat());
 
     if (themesOnly) {
-        m_ui->catPackLabel->hide();
         m_ui->catPackComboBox->hide();
         m_ui->catPackFolder->hide();
         m_ui->settingsBox->hide();
@@ -88,12 +93,8 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
 
     connect(m_ui->iconsFolder, &QPushButton::clicked, this,
             [] { DesktopServices::openPath(APPLICATION->themeManager()->getIconThemesFolder().path()); });
-    connect(m_ui->widgetStyleFolder, &QPushButton::clicked, this,
-            [] { DesktopServices::openPath(APPLICATION->themeManager()->getApplicationThemesFolder().path()); });
     connect(m_ui->catPackFolder, &QPushButton::clicked, this,
             [] { DesktopServices::openPath(APPLICATION->themeManager()->getCatPacksFolder().path()); });
-    connect(m_ui->reloadThemesButton, &QPushButton::clicked, this,
-            [this] { useTheme(APPLICATION->settings()->get("ApplicationTheme").toString()); });
 }
 
 AppearanceWidget::~AppearanceWidget()
@@ -168,6 +169,7 @@ void AppearanceWidget::applyWidgetTheme(int index)
     }
 
     m_themeActions->showProblems();
+    m_background->refresh();
     updateConsolePreview();
 }
 
@@ -177,6 +179,7 @@ void AppearanceWidget::useTheme(const QString& id)
     loadThemeSettings();
     APPLICATION->themeManager()->applyCurrentlySelectedTheme();
     m_themeActions->showProblems();
+    m_background->refresh();
     updateConsolePreview();
 }
 

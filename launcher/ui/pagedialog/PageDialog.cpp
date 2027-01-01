@@ -30,7 +30,7 @@
 
 PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidget* parent) : QDialog(parent)
 {
-    setWindowTitle(pageProvider->dialogTitle());
+    setWindowTitle(tr("Settings"));
     m_container = new PageContainer(pageProvider, defaultId, this);
 
     auto* mainLayout = new QVBoxLayout(this);

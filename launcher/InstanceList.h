@@ -42,6 +42,7 @@
 #include <QPair>
 #include <QSet>
 #include <QStack>
+#include <QTimer>
 #include <cstdint>
 
 #include "minecraft/MinecraftInstance.h"
@@ -103,6 +104,8 @@ class InstanceList : public QAbstractListModel {
     int count() const { return static_cast<int>(m_instances.size()); }
 
     InstListError loadList();
+    /// Look for new and deleted folders. The ones that are still being copied appear when they are complete.
+    void refresh();
     void saveNow();
 
     /* O(n) */
@@ -181,6 +184,7 @@ class InstanceList : public QAbstractListModel {
     void loadGroupList();
     void saveGroupList();
     QList<InstanceId> discoverInstances();
+    void recheck();
     std::unique_ptr<MinecraftInstance> loadInstance(const InstanceId& id);
 
     void increaseGroupCount(const QString& group);
@@ -197,6 +201,11 @@ class InstanceList : public QAbstractListModel {
     QHash<InstanceId, QString> m_instanceRootDirMap;
     QString rootDirOf(const InstanceId& id) const;
     QFileSystemWatcher* m_watcher;
+    QTimer m_recheck;
+    /// How long a folder without files of an instance is watched
+    int m_checksLeft = 0;
+    /// Only folders that have all files are added
+    bool m_onlyComplete = false;
     // FIXME: this is so inefficient that looking at it is almost painful.
     QSet<QString> m_collapsedGroups;
     QMap<InstanceId, GroupId> m_instanceGroupIndex;

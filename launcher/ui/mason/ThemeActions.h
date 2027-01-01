@@ -3,13 +3,9 @@
 
 #include <QWidget>
 
-class QCheckBox;
 class QLabel;
-class QLayout;
-class QPushButton;
-class QSlider;
 
-/// Row under the list of themes: install from a file, make an own theme, background, sounds and mistakes of the current theme.
+/// What can be done with themes: install from a file, make an own one, sounds, the frame and mistakes of the current theme.
 class ThemeActions : public QWidget {
     Q_OBJECT
 
@@ -20,17 +16,11 @@ class ThemeActions : public QWidget {
 
    signals:
     void themeAdded(const QString& id);
+    void reloadRequested();
 
    private:
     void installTheme();
     void createTheme();
-    QLayout* createBackgroundRow();
-    void chooseBackground();
-    void setBackground(const QString& file);
 
-    QCheckBox* m_sounds;
     QLabel* m_problems;
-    QLabel* m_backgroundName;
-    QPushButton* m_removeBackground;
-    QSlider* m_density;
 };

@@ -69,6 +69,8 @@ QPushButton:default:disabled { background: @border; color: @textMuted; }
 
 QPushButton::menu-indicator { image: url(theme:arrow-down.svg); subcontrol-origin: padding; subcontrol-position: right center; right: 6px; width: 12px; height: 12px; }
 
+QPushButton[role="menu"] { padding-right: 28px; }
+
 QDialogButtonBox { dialogbuttonbox-buttons-have-icons: 0; }
 
 /* ---------- поля ---------- */
@@ -138,7 +140,7 @@ QTabBar::tab { background: transparent; color: @textMuted; padding: 7px 0; margi
 QTabBar::tab:hover { color: @text; }
 QTabBar::tab:selected { color: @text; border-bottom-color: @accent; }
 QGroupBox { border: none; margin-top: 26px; padding-top: 4px; font-weight: 600; }
-QGroupBox::title { subcontrol-origin: margin; left: 0; }
+QGroupBox::title { subcontrol-origin: margin; left: 0; color: @link; }
 QProgressBar { background: @control; border: none; border-radius: 4px; min-height: 8px; text-align: center; }
 QProgressBar::chunk { background: @accent; border-radius: 4px; }
 QStatusBar::item { border: none; }

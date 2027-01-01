@@ -232,6 +232,7 @@ class MainWindow : public QMainWindow {
     void retranslateUi();
 
     void createMasonLayout();
+    QAction* m_refreshList = nullptr;
     /// The panel should not stay empty while there are instances.
     void selectAnyInstance();
     void filterInstances(const QString& text);
